@@ -42,7 +42,12 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RestaurantContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Employe>>();
-    db.Database.Migrate();
+    // S'il existe des migrations (Add-Migration), on les applique.
+    // Sinon, la base est créée directement à partir des modèles : pas besoin de la console.
+    if (db.Database.GetMigrations().Any())
+        db.Database.Migrate();
+    else
+        db.Database.EnsureCreated();
     await DbSeeder.SeedAsync(db, hasher);
 }
 
