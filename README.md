@@ -33,8 +33,16 @@ Une fois des migrations présentes, l'application les applique d'elle-même au d
 
 Au premier lancement, des données de démonstration sont créées : 4 rôles, 9 tables, 5 plats avec leur recette, 10 ingrédients et 1 fournisseur.
 
-**Compte gérant :** login `admin`, mot de passe `Admin123!`.
-Les serveurs, cuisiniers et caissiers se créent ensuite dans *Personnel → Employés*.
+**Comptes créés automatiquement (un par rôle) :**
+
+| Rôle | Login | Mot de passe | Page d'arrivée |
+|---|---|---|---|
+| Gérant | `admin` | `Admin123!` | Tableau de bord |
+| Serveur | `serveur` | `Serveur123!` | Commandes |
+| Cuisinier | `cuisinier` | `Cuisinier123!` | Écran cuisine |
+| Caissier | `caissier` | `Caissier123!` | Caisse |
+
+D'autres employés se créent dans *Personnel → Employés*.
 
 La chaîne de connexion se trouve dans `appsettings.json` (base `GestionDunResto` sur `(localdb)\mssqllocaldb`).
 

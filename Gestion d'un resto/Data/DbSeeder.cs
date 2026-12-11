@@ -20,25 +20,34 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
-        // ----- Compte gérant par défaut : admin / Admin123! -----
-        if (!await db.Employes.AnyAsync())
+        // ----- Un compte par rôle (créé s'il n'existe pas encore, même sur une base existante) -----
+        var comptes = new[]
         {
-            var roleGerant = await db.Roles.FirstAsync(r => r.Libelle == Roles.Gerant);
-            var admin = new Employe
+            (Login: "admin",     MotDePasse: "Admin123!",     Role: Roles.Gerant,    Prenom: "Gérant",    Telephone: "0600000000", Salaire: 10000m),
+            (Login: "serveur",   MotDePasse: "Serveur123!",   Role: Roles.Serveur,   Prenom: "Serveur",   Telephone: "0600000001", Salaire: 4000m),
+            (Login: "cuisinier", MotDePasse: "Cuisinier123!", Role: Roles.Cuisinier, Prenom: "Cuisinier", Telephone: "0600000002", Salaire: 5000m),
+            (Login: "caissier",  MotDePasse: "Caissier123!",  Role: Roles.Caissier,  Prenom: "Caissier",  Telephone: "0600000003", Salaire: 4000m),
+        };
+        foreach (var c in comptes)
+        {
+            if (await db.Employes.AnyAsync(e => e.Login == c.Login)) continue;
+
+            var role = await db.Roles.FirstAsync(r => r.Libelle == c.Role);
+            var employe = new Employe
             {
-                Nom = "Admin",
-                Prenom = "Gérant",
-                Telephone = "0600000000",
-                Email = "admin@lesdeuxb.ma",
+                Nom = "Démo",
+                Prenom = c.Prenom,
+                Telephone = c.Telephone,
+                Email = $"{c.Login}@lesdeuxb.ma",
                 DateEmbauche = DateTime.Today,
-                Salaire = 10000,
-                Login = "admin",
-                RoleId = roleGerant.Id
+                Salaire = c.Salaire,
+                Login = c.Login,
+                RoleId = role.Id
             };
-            admin.DefinirMotDePasse("Admin123!", hasher);
-            db.Employes.Add(admin);
-            await db.SaveChangesAsync();
+            employe.DefinirMotDePasse(c.MotDePasse, hasher);
+            db.Employes.Add(employe);
         }
+        await db.SaveChangesAsync();
 
         // ----- Tables -----
         if (!await db.Tables.AnyAsync())

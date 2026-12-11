@@ -1,4 +1,5 @@
 @model LoginViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @{
     ViewData["Title"] = "Connexion";
 }
@@ -22,6 +23,36 @@
                 <button type="submit" class="btn btn-dark w-100">Se connecter</button>
             </form>
         </div>
+
+        @if (Env.IsDevelopment())
+        {
+            <div class="card p-3 mt-3">
+                <div class="small text-muted mb-2">Comptes de démonstration (cliquez pour remplir) :</div>
+                <div class="d-grid gap-2">
+                    @foreach (var (login, mdp, role, icone) in new[]
+                    {
+                        ("admin", "Admin123!", "Gérant", "shield-check"),
+                        ("serveur", "Serveur123!", "Serveur", "concierge-bell"),
+                        ("cuisinier", "Cuisinier123!", "Cuisinier", "chef-hat"),
+                        ("caissier", "Caissier123!", "Caissier", "wallet")
+                    })
+                    {
+                        <button type="button" class="btn btn-outline-dark justify-content-start compte-demo" data-login="@login" data-mdp="@mdp">
+                            <i data-lucide="@icone"></i><span class="fw-semibold">@role</span>
+                            <span class="ms-auto small text-muted">@login / @mdp</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        }
     </div>
 </div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.compte-demo').forEach(b => b.addEventListener('click', () => {
+            document.getElementById('Login').value = b.dataset.login;
+            document.getElementById('MotDePasse').value = b.dataset.mdp;
+        }));
+    </script>
+}
