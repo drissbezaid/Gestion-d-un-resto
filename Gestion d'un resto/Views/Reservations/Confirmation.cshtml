@@ -3,7 +3,8 @@
     ViewData["Title"] = "Demande de réservation envoyée";
 }
 <div class="card p-4 text-center">
-    <h3>✅ Demande enregistrée</h3>
+    <div><span class="hero-icon"><i data-lucide="circle-check"></i></span></div>
+    <h3>Demande enregistrée</h3>
     <p class="fs-5 mb-1">Numéro de réservation : <strong>@Model.Id</strong></p>
     <p class="mb-1">@Model.Client?.NomComplet – @Model.NbPersonnes personne(s)</p>
     <p class="mb-3">Le @Model.DateHeure.ToString("dddd dd MMMM yyyy à HH:mm")</p>

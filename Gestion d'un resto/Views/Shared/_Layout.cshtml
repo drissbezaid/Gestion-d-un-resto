@@ -4,15 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Les Deux B</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        body { background: #f7f5f2; }
-        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
-        .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-        .table td, .table th { vertical-align: middle; }
-        @@media print { .no-print { display: none !important; } body { background: #fff; } }
-    </style>
 </head>
 <body>
     @{
@@ -21,125 +16,117 @@
         var serveur = User.IsInRole(Roles.Serveur);
         var cuisinier = User.IsInRole(Roles.Cuisinier);
         var caissier = User.IsInRole(Roles.Caissier);
+        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+        var act = ViewContext.RouteData.Values["action"]?.ToString();
+        string Actif(string c, string? a = null) =>
+            string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase)
+            && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
     }
-    <header class="no-print">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">🍽️ Les Deux B</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Menu" asp-action="Index">Menu</a></li>
 
-                        @if (!connecte)
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Create">Réserver une table</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Commandes" asp-action="Emporter">Commander à emporter</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Annuler">Annuler une réservation</a></li>
-                        }
-                        else
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Commandes</a>
-                                <ul class="dropdown-menu">
-                                    @if (gerant || serveur)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Commandes" asp-action="CreerSurPlace">Nouvelle commande sur place</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Commandes" asp-action="Emporter">Nouvelle commande à emporter</a></li>
-                                        <li><hr class="dropdown-divider" /></li>
-                                    }
-                                    <li><a class="dropdown-item" asp-controller="Commandes" asp-action="Index">Commandes du jour</a></li>
-                                    @if (gerant || serveur || cuisinier)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Cuisine" asp-action="Index">Écran cuisine</a></li>
-                                    }
-                                </ul>
-                            </li>
-
-                            @if (gerant || serveur)
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Index">Réservations</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="Tables" asp-action="Index">Tables</a></li>
-                            }
-
-                            @if (gerant || cuisinier)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Stock</a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="Ingredients" asp-action="Index">Niveaux de stock</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Ingredients" asp-action="Index" asp-route-alertes="true">Alertes de rupture</a></li>
-                                        @if (gerant)
-                                        {
-                                            <li><hr class="dropdown-divider" /></li>
-                                            <li><a class="dropdown-item" asp-controller="Plats" asp-action="Index">Plats du menu</a></li>
-                                            <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Catégories</a></li>
-                                            <li><a class="dropdown-item" asp-controller="Approvisionnements" asp-action="Index">Approvisionnements</a></li>
-                                            <li><a class="dropdown-item" asp-controller="Fournisseurs" asp-action="Index">Fournisseurs</a></li>
-                                        }
-                                    </ul>
-                                </li>
-                            }
-
-                            @if (gerant)
-                            {
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Ventes</a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="Ventes" asp-action="Index">Historique des ventes</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Promotions" asp-action="Index">Promotions</a></li>
-                                    </ul>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Personnel</a>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-controller="Employes" asp-action="Index">Employés</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Rôles</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Planning" asp-action="Index">Planning</a></li>
-                                        <li><a class="dropdown-item" asp-controller="Taches" asp-action="Index">Tâches</a></li>
-                                    </ul>
-                                </li>
-                            }
-                            else if (caissier)
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Commandes" asp-action="Index" asp-route-statut="@StatutCommande.Servie">À encaisser</a></li>
-                            }
-                        }
-                    </ul>
-
-                    <ul class="navbar-nav">
-                        @if (connecte)
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="MonEspace" asp-action="Index">👤 @User.Identity!.Name</a></li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-link nav-link">Déconnexion</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Espace employé</a></li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </nav>
+    <!-- Barre du haut (mobile uniquement) -->
+    <header class="topbar d-lg-none no-print">
+        <a class="brand" asp-controller="Home" asp-action="Index">Les Deux B</a>
+        <button class="btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Menu">
+            <i data-lucide="menu"></i>
+        </button>
     </header>
 
-    <div class="container pb-5">
-        <partial name="_Messages" />
-        @RenderBody()
-    </div>
+    <!-- Barre latérale -->
+    <aside class="sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="sidebar">
+        <div class="sidebar-inner">
+            <a class="brand d-none d-lg-block" asp-controller="Home" asp-action="Index">Les Deux B</a>
 
-    <footer class="text-center text-muted small py-3 no-print">
-        &copy; @DateTime.Now.Year - Restaurant Les Deux B
-    </footer>
+            <nav class="side-nav">
+                <a class="side-link @Actif("Home")" asp-controller="Home" asp-action="Index"><i data-lucide="house"></i><span>Accueil</span></a>
+                <a class="side-link @Actif("Menu")" asp-controller="Menu" asp-action="Index"><i data-lucide="utensils"></i><span>Menu</span></a>
+
+                @if (!connecte)
+                {
+                    <a class="side-link @Actif("Reservations", "Create")" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i><span>Réserver une table</span></a>
+                    <a class="side-link @Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i><span>Commander à emporter</span></a>
+                    <a class="side-link @Actif("Reservations", "Annuler")" asp-controller="Reservations" asp-action="Annuler"><i data-lucide="calendar-x"></i><span>Annuler une réservation</span></a>
+                }
+                else
+                {
+                    <div class="side-title">Service</div>
+                    @if (gerant || serveur)
+                    {
+                        <a class="side-link @Actif("Commandes", "CreerSurPlace")" asp-controller="Commandes" asp-action="CreerSurPlace"><i data-lucide="square-plus"></i><span>Commande sur place</span></a>
+                        <a class="side-link @Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i><span>Commande à emporter</span></a>
+                    }
+                    <a class="side-link @(Actif("Commandes", "Index") + Actif("Commandes", "Details"))" asp-controller="Commandes" asp-action="Index"><i data-lucide="receipt"></i><span>Commandes</span></a>
+                    @if (gerant || serveur || cuisinier)
+                    {
+                        <a class="side-link @Actif("Cuisine")" asp-controller="Cuisine" asp-action="Index"><i data-lucide="chef-hat"></i><span>Cuisine</span></a>
+                    }
+                    @if (gerant || serveur)
+                    {
+                        <a class="side-link @(Actif("Reservations", "Index") + Actif("Reservations", "Confirmer"))" asp-controller="Reservations" asp-action="Index"><i data-lucide="calendar-days"></i><span>Réservations</span></a>
+                        <a class="side-link @Actif("Tables")" asp-controller="Tables" asp-action="Index"><i data-lucide="layout-grid"></i><span>Tables</span></a>
+                    }
+                    @if (caissier && !gerant)
+                    {
+                        <a class="side-link" asp-controller="Commandes" asp-action="Index" asp-route-statut="@StatutCommande.Servie"><i data-lucide="wallet"></i><span>À encaisser</span></a>
+                    }
+
+                    @if (gerant || cuisinier)
+                    {
+                        <div class="side-title">Stock</div>
+                        <a class="side-link @Actif("Ingredients")" asp-controller="Ingredients" asp-action="Index"><i data-lucide="package"></i><span>Ingrédients</span></a>
+                        @if (gerant)
+                        {
+                            <a class="side-link @Actif("Plats")" asp-controller="Plats" asp-action="Index"><i data-lucide="utensils-crossed"></i><span>Plats</span></a>
+                            <a class="side-link @Actif("Categories")" asp-controller="Categories" asp-action="Index"><i data-lucide="layers"></i><span>Catégories</span></a>
+                            <a class="side-link @Actif("Approvisionnements")" asp-controller="Approvisionnements" asp-action="Index"><i data-lucide="truck"></i><span>Approvisionnements</span></a>
+                            <a class="side-link @Actif("Fournisseurs")" asp-controller="Fournisseurs" asp-action="Index"><i data-lucide="store"></i><span>Fournisseurs</span></a>
+                        }
+                    }
+
+                    @if (gerant)
+                    {
+                        <div class="side-title">Gestion</div>
+                        <a class="side-link @(Actif("Ventes", "Index"))" asp-controller="Ventes" asp-action="Index"><i data-lucide="trending-up"></i><span>Ventes</span></a>
+                        <a class="side-link @Actif("Promotions")" asp-controller="Promotions" asp-action="Index"><i data-lucide="tag"></i><span>Promotions</span></a>
+                        <a class="side-link @Actif("Employes")" asp-controller="Employes" asp-action="Index"><i data-lucide="users"></i><span>Employés</span></a>
+                        <a class="side-link @Actif("Roles")" asp-controller="Roles" asp-action="Index"><i data-lucide="shield-check"></i><span>Rôles</span></a>
+                        <a class="side-link @Actif("Planning")" asp-controller="Planning" asp-action="Index"><i data-lucide="calendar-clock"></i><span>Planning</span></a>
+                        <a class="side-link @Actif("Taches")" asp-controller="Taches" asp-action="Index"><i data-lucide="list-checks"></i><span>Tâches</span></a>
+                    }
+                }
+            </nav>
+
+            <div class="side-footer">
+                @if (connecte)
+                {
+                    <a class="side-link @Actif("MonEspace")" asp-controller="MonEspace" asp-action="Index">
+                        <i data-lucide="circle-user"></i><span class="text-truncate">@User.Identity!.Name</span>
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="side-link w-100"><i data-lucide="log-out"></i><span>Déconnexion</span></button>
+                    </form>
+                }
+                else
+                {
+                    <a class="side-link @Actif("Account")" asp-controller="Account" asp-action="Login"><i data-lucide="log-in"></i><span>Espace employé</span></a>
+                }
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="content">
+            <partial name="_Messages" />
+            @RenderBody()
+        </div>
+        <footer class="footer no-print">&copy; @DateTime.Now.Year Restaurant Les Deux B</footer>
+    </main>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>
+        if (window.lucide) { lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+    </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

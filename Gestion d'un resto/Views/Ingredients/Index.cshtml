@@ -10,8 +10,8 @@
         <a asp-action="Index" asp-route-alertes="true" class="btn btn-outline-danger">Sous le seuil</a>
         @if (gerant)
         {
-            <a asp-controller="Approvisionnements" asp-action="Create" class="btn btn-outline-success">+ Approvisionnement</a>
-            <a asp-action="Form" class="btn btn-dark">+ Nouvel ingrédient</a>
+            <a asp-controller="Approvisionnements" asp-action="Create" class="btn btn-outline-success"><i data-lucide="truck"></i>Approvisionnement</a>
+            <a asp-action="Form" class="btn btn-dark"><i data-lucide="plus"></i>Nouvel ingrédient</a>
         }
     </div>
 </div>
@@ -34,10 +34,10 @@
                     <td class="text-end text-nowrap">
                         @if (gerant)
                         {
-                            <a asp-controller="Approvisionnements" asp-action="Create" asp-route-ingredientId="@i.Id" class="btn btn-sm btn-outline-success">Approvisionner</a>
-                            <a asp-action="Form" asp-route-id="@i.Id" class="btn btn-sm btn-outline-dark">Modifier</a>
+                            <a asp-controller="Approvisionnements" asp-action="Create" asp-route-ingredientId="@i.Id" class="btn btn-sm btn-outline-success"><i data-lucide="truck"></i>Approvisionner</a>
+                            <a asp-action="Form" asp-route-id="@i.Id" class="btn btn-sm btn-outline-dark"><i data-lucide="pencil"></i>Modifier</a>
                             <form asp-action="Delete" asp-route-id="@i.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer cet ingrédient ?');">
-                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                <button class="btn btn-sm btn-outline-danger"><i data-lucide="trash-2"></i>Supprimer</button>
                             </form>
                         }
                     </td>

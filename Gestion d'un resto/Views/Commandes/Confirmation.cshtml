@@ -4,7 +4,8 @@
     var emporter = Model as CommandeAEmporter;
 }
 <div class="card p-4">
-    <h3>✅ Merci @Model.Client?.Prenom, votre commande est enregistrée</h3>
+    <div class="hero-icon"><i data-lucide="circle-check"></i></div>
+    <h3>Merci @Model.Client?.Prenom, votre commande est enregistrée</h3>
     <p class="fs-5">Numéro de commande : <strong>@Model.Id</strong></p>
     @if (emporter != null)
     {
