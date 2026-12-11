@@ -52,11 +52,11 @@
                         }
                     </td>
                     <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-dark">Détail</a>
+                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-dark"><i data-lucide="eye"></i>Détail</a>
                         @if (peutEncaisser && !c.EstPayee && c.Statut != StatutCommande.Annulee
                              && (c is CommandeAEmporter || c.Statut == StatutCommande.Servie))
                         {
-                            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@c.Id" class="btn btn-sm btn-success">Encaisser</a>
+                            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@c.Id" class="btn btn-sm btn-success"><i data-lucide="wallet"></i>Encaisser</a>
                         }
                     </td>
                 </tr>

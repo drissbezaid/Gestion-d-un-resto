@@ -8,7 +8,7 @@
 <div class="row g-3 mt-1">
     <div class="col-md-6">
         <div class="card p-3 h-100">
-            <h5>🗓️ Mon planning (14 prochains jours)</h5>
+            <h5 class="title-icon"><i data-lucide="calendar-clock"></i>Mon planning (14 prochains jours)</h5>
             @if (Model.Planning.Count == 0)
             {
                 <p class="text-muted mb-0">Aucun créneau planifié.</p>
@@ -30,7 +30,7 @@
     </div>
     <div class="col-md-6">
         <div class="card p-3 h-100">
-            <h5>📋 Mes tâches</h5>
+            <h5 class="title-icon"><i data-lucide="list-checks"></i>Mes tâches</h5>
             @if (Model.Taches.Count == 0)
             {
                 <p class="text-muted mb-0">Aucune tâche.</p>

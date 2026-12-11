@@ -27,7 +27,7 @@
                             <input type="hidden" name="ingredientId" value="@lr.IngredientId" />
                             <input name="quantiteNecessaire" type="number" step="any" min="0.001" value="@lr.QuantiteNecessaire.ToString("0.###")" class="form-control form-control-sm" />
                             <span class="small align-self-center">@unite</span>
-                            <button class="btn btn-sm btn-outline-dark" title="Mettre à jour">✓</button>
+                            <button class="btn btn-sm btn-outline-dark" title="Mettre à jour"><i data-lucide="check"></i></button>
                         </form>
                     </td>
                     <td>@lr.Ingredient.QuantiteEnStock.ToString("0.###") @unite</td>
@@ -73,8 +73,8 @@
     <ul>
         @foreach (var p in Model.Promotions)
         {
-            <li>@p.Libelle (@p.DateDebut.ToString("dd/MM") → @p.DateFin.ToString("dd/MM"))</li>
+            <li>@p.Libelle (du @p.DateDebut.ToString("dd/MM") au @p.DateFin.ToString("dd/MM"))</li>
         }
     </ul>
 }
-<a asp-action="Index" class="btn btn-link mt-3">← Retour aux plats</a>
+<a asp-action="Index" class="btn btn-link mt-3"><i data-lucide="arrow-left"></i>Retour aux plats</a>

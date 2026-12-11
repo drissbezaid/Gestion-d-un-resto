@@ -37,12 +37,12 @@
                   onsubmit="@(s == StatutCommande.Annulee ? "return confirm('Annuler la commande ?');" : "")">
                 <input type="hidden" name="id" value="@Model.Id" />
                 <input type="hidden" name="statut" value="@s" />
-                <button class="btn @(s == StatutCommande.Annulee ? "btn-outline-danger" : "btn-primary")">→ @s.ToLabel()</button>
+                <button class="btn @(s == StatutCommande.Annulee ? "btn-outline-danger" : "btn-primary")"><i data-lucide="arrow-right"></i>@s.ToLabel()</button>
             </form>
         }
         @if (peutEncaisser)
         {
-            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@Model.Id" class="btn btn-success">Encaisser</a>
+            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@Model.Id" class="btn btn-success"><i data-lucide="wallet"></i>Encaisser</a>
         }
         @if (Model.Vente != null)
         {
@@ -76,7 +76,7 @@
                                 @if (peutModifier)
                                 {
                                     <form asp-action="SupprimerPersonnalisation" asp-route-id="@p.Id" method="post" class="d-inline">
-                                        <button class="btn btn-link btn-sm p-0 text-danger" title="Supprimer">✕</button>
+                                        <button class="btn btn-link btn-sm p-0 text-danger" title="Supprimer"><i data-lucide="x"></i></button>
                                     </form>
                                 }
                             </span>
@@ -118,7 +118,7 @@
                         {
                             <form asp-action="SupprimerLigne" method="post" onsubmit="return confirm('Supprimer cette ligne ?');">
                                 <input type="hidden" name="ligneId" value="@l.Id" />
-                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                <button class="btn btn-sm btn-outline-danger"><i data-lucide="trash-2"></i>Supprimer</button>
                             </form>
                         }
                     </td>
@@ -153,4 +153,4 @@
     </div>
 }
 
-<a asp-action="Index" class="btn btn-link mt-3">← Retour aux commandes</a>
+<a asp-action="Index" class="btn btn-link mt-3"><i data-lucide="arrow-left"></i>Retour aux commandes</a>

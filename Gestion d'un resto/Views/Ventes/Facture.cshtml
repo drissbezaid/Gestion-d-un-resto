@@ -5,7 +5,7 @@
     var c = Model.Commande!;
 }
 <div class="no-print mb-3 d-flex gap-2">
-    <button onclick="window.print()" class="btn btn-dark">🖨️ Imprimer</button>
+    <button onclick="window.print()" class="btn btn-dark"><i data-lucide="printer"></i>Imprimer</button>
     <a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id" class="btn btn-outline-dark">Voir la commande</a>
 </div>
 

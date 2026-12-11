@@ -1,15 +1,37 @@
 ﻿@{
     ViewData["Title"] = "Accueil";
 }
-<div class="p-5 mb-4 bg-white rounded-3 text-center card">
-    <h1 class="display-5 fw-bold">Bienvenue chez Les Deux B</h1>
-    <p class="lead text-muted">Une cuisine maison, servie avec le sourire.</p>
-    <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
-        <a class="btn btn-dark btn-lg" asp-controller="Menu" asp-action="Index">Voir le menu</a>
-        <a class="btn btn-outline-dark btn-lg" asp-controller="Reservations" asp-action="Create">Réserver une table</a>
-        <a class="btn btn-outline-dark btn-lg" asp-controller="Commandes" asp-action="Emporter">Commander à emporter</a>
+<div class="card hero mb-4">
+    <div><span class="hero-icon"><i data-lucide="utensils"></i></span></div>
+    <h1 class="mb-2">Les Deux B</h1>
+    <p class="text-muted mb-4">Une cuisine maison, servie avec le sourire.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a class="btn btn-dark btn-lg" asp-controller="Menu" asp-action="Index"><i data-lucide="book-open"></i>Voir le menu</a>
+        <a class="btn btn-outline-dark btn-lg" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i>Réserver une table</a>
+        <a class="btn btn-outline-dark btn-lg" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i>Commander à emporter</a>
     </div>
-    <p class="mt-4 mb-0 small">
-        <a asp-controller="Reservations" asp-action="Annuler">Annuler une réservation</a>
-    </p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <span class="stat-icon mb-3"><i data-lucide="book-open"></i></span>
+            <h5>Notre carte</h5>
+            <p class="text-muted mb-0"><a asp-controller="Menu" asp-action="Index">Consultez le menu</a> : promotions du moment et plats disponibles.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <span class="stat-icon mb-3"><i data-lucide="shopping-bag"></i></span>
+            <h5>À emporter</h5>
+            <p class="text-muted mb-0">Commandez en ligne, choisissez l'heure de retrait et payez au comptoir.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <span class="stat-icon mb-3"><i data-lucide="calendar-x"></i></span>
+            <h5>Un empêchement ?</h5>
+            <p class="text-muted mb-0"><a asp-controller="Reservations" asp-action="Annuler">Annulez votre réservation</a> avec son numéro et votre téléphone.</p>
+        </div>
+    </div>
 </div>
