@@ -7,12 +7,21 @@ Elle est développée en ASP.NET Core MVC avec Entity Framework Core et SQL Serv
 
 1. Ouvrir `Gestion d'un resto.slnx` dans Visual Studio 2026.
 2. Les paquets NuGet `Microsoft.EntityFrameworkCore.SqlServer` et `Microsoft.EntityFrameworkCore.Tools` sont déjà déclarés dans le `.csproj`. Visual Studio les restaure automatiquement.
-3. Créer la base (SQL Server LocalDB) dans *Outils → Gestionnaire de package NuGet → Console du Gestionnaire de package* :
-   ```
-   Add-Migration Initial
-   Update-Database
-   ```
-4. Lancer avec le profil **https**.
+3. Lancer avec le profil **https** (F5). La base SQL Server LocalDB est **créée automatiquement** au premier lancement : aucune commande n'est nécessaire.
+
+### Migrations (facultatif)
+
+Pour utiliser des migrations, supprimez d'abord la base créée automatiquement : *Affichage → Explorateur d'objets SQL Server*, puis `(localdb)\MSSQLLocalDB` → base `GestionDunResto` → Supprimer.
+Le nom du dossier du projet contient une apostrophe, ce qui peut gêner la Console du Gestionnaire de package. Utilisez plutôt un terminal (*Affichage → Terminal*) :
+
+```
+dotnet tool install --global dotnet-ef
+cd "Gestion d'un resto"
+dotnet ef migrations add Initial
+dotnet ef database update
+```
+
+Une fois des migrations présentes, l'application les applique d'elle-même au démarrage.
 
 Au premier lancement, des données de démonstration sont créées : 4 rôles, 9 tables, 5 plats avec leur recette, 10 ingrédients et 1 fournisseur.
 
