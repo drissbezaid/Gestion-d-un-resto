@@ -43,7 +43,15 @@ public class AccountController : BaseController
 
         if (!string.IsNullOrEmpty(vm.ReturnUrl) && Url.IsLocalUrl(vm.ReturnUrl))
             return LocalRedirect(vm.ReturnUrl);
-        return RedirectToAction("Index", "Home");
+
+        // Chaque rôle arrive sur son propre espace
+        return employe.Role!.Libelle switch
+        {
+            Roles.Serveur => RedirectToAction("Index", "Commandes"),
+            Roles.Cuisinier => RedirectToAction("Index", "Cuisine"),
+            Roles.Caissier => RedirectToAction("Caisse", "Ventes"),
+            _ => RedirectToAction("Index", "Home")
+        };
     }
 
     [HttpPost, Authorize, ValidateAntiForgeryToken]
