@@ -99,17 +99,35 @@
                             <input asp-for="Lignes[i].Commentaire" class="form-control form-control-sm mb-1" placeholder="Remarque (cuisson, allergie…)" />
                             @if (ligne.IngredientsRecette.Count > 0)
                             {
-                                <span class="small text-muted me-1">Sans :</span>
-                                @foreach (var ingredient in ligne.IngredientsRecette)
-                                {
-                                    var idCase = $"retrait-{i}-{ingredient.Value}";
-                                    <div class="form-check form-check-inline small">
-                                        <input class="form-check-input" type="checkbox" id="@idCase"
-                                               name="Lignes[@i].IngredientsRetires" value="@ingredient.Value"
-                                               checked="@ligne.IngredientsRetires.Contains(int.Parse(ingredient.Value))" />
-                                        <label class="form-check-label" for="@idCase">@ingredient.Text</label>
-                                    </div>
-                                }
+                                <div>
+                                    <span class="small text-muted me-1">Sans :</span>
+                                    @foreach (var ingredient in ligne.IngredientsRecette)
+                                    {
+                                        var idCase = $"retrait-{i}-{ingredient.Value}";
+                                        <div class="form-check form-check-inline small">
+                                            <input class="form-check-input" type="checkbox" id="@idCase"
+                                                   name="Lignes[@i].IngredientsRetires" value="@ingredient.Value"
+                                                   checked="@ligne.IngredientsRetires.Contains(int.Parse(ingredient.Value))" />
+                                            <label class="form-check-label" for="@idCase">@ingredient.Text</label>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            @if (ligne.Supplements.Count > 0)
+                            {
+                                <div>
+                                    <span class="small text-muted me-1">Avec :</span>
+                                    @foreach (var supplement in ligne.Supplements)
+                                    {
+                                        var idCase = $"supplement-{i}-{supplement.Value}";
+                                        <div class="form-check form-check-inline small">
+                                            <input class="form-check-input" type="checkbox" id="@idCase"
+                                                   name="Lignes[@i].SupplementsAjoutes" value="@supplement.Value"
+                                                   checked="@ligne.SupplementsAjoutes.Contains(int.Parse(supplement.Value))" />
+                                            <label class="form-check-label" for="@idCase">@supplement.Text</label>
+                                        </div>
+                                    }
+                                </div>
                             }
                         </td>
                     </tr>

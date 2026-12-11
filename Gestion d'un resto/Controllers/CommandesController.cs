@@ -137,6 +137,7 @@ public class CommandesController : BaseController
 
         commande.EmployeId = User.EmployeId();
         var maintenant = DateTime.Now;
+        var supplements = await ChargerSupplementsAsync();
 
         foreach (var l in vm.Lignes.Where(l => l.Quantite > 0))
         {
@@ -152,8 +153,23 @@ public class CommandesController : BaseController
 
             // Personnalisation : retrait d'ingrédients de la recette
             var idsRecette = plat.LignesRecette.Select(lr => lr.IngredientId).ToHashSet();
-            foreach (var ingredientId in l.IngredientsRetires.Distinct().Where(idsRecette.Contains))
+            var retires = l.IngredientsRetires.Distinct().Where(idsRecette.Contains).ToHashSet();
+            foreach (var ingredientId in retires)
                 ligne.Personnalisations.Add(new Personnalisation { Type = TypePersonnalisation.Retrait, IngredientId = ingredientId });
+
+            // Personnalisation : suppléments payants (prix et quantité définis sur l'ingrédient)
+            foreach (var ingredientId in l.SupplementsAjoutes.Distinct().Where(id => !retires.Contains(id)))
+            {
+                var ingredient = supplements.FirstOrDefault(i => i.Id == ingredientId);
+                if (ingredient == null || !ingredient.EstSupplementDisponible()) continue;
+                ligne.Personnalisations.Add(new Personnalisation
+                {
+                    Type = TypePersonnalisation.Ajout,
+                    IngredientId = ingredient.Id,
+                    Quantite = ingredient.QuantiteSupplement!.Value,
+                    SupplementPrix = ingredient.PrixSupplement!.Value
+                });
+            }
         }
 
         _db.Commandes.Add(commande);
@@ -229,7 +245,15 @@ public class CommandesController : BaseController
 
         if (!ModelState.IsValid) { Erreur("Valeurs de personnalisation invalides."); return retour; }
         if (!ligne.Commande!.EstModifiable) { Erreur("La commande n'est plus modifiable."); return retour; }
-        if (!await _db.Ingredients.AnyAsync(i => i.Id == vm.IngredientId)) { Erreur("Ingrédient introuvable."); return retour; }
+        var ingredientChoisi = await _db.Ingredients.FindAsync(vm.IngredientId);
+        if (ingredientChoisi == null) { Erreur("Ingrédient introuvable."); return retour; }
+
+        // Ajout sans quantité saisie : on reprend le supplément défini sur l'ingrédient
+        if (vm.Type == TypePersonnalisation.Ajout && vm.Quantite <= 0 && ingredientChoisi.QuantiteSupplement is > 0)
+        {
+            vm.Quantite = ingredientChoisi.QuantiteSupplement.Value;
+            if (vm.SupplementPrix <= 0) vm.SupplementPrix = ingredientChoisi.PrixSupplement ?? 0;
+        }
 
         var dansRecette = ligne.Plat!.LignesRecette.Any(lr => lr.IngredientId == vm.IngredientId);
         if (vm.Type == TypePersonnalisation.Retrait && !dansRecette)
@@ -295,6 +319,8 @@ public class CommandesController : BaseController
         {
             if (commande.EstPayee && statut == StatutCommande.Annulee)
                 throw new InvalidOperationException("Une commande payée ne peut pas être annulée.");
+            if (commande.PeutPasserA(statut) && !DroitsCommande.PeutChangerStatut(User, commande, statut))
+                throw new InvalidOperationException($"Votre rôle ne permet pas de passer la commande à « {statut.ToLabel()} ».");
 
             commande.ChangerStatut(statut);
 
@@ -344,10 +370,16 @@ public class CommandesController : BaseController
         return View("Form", vm);
     }
 
+    private async Task<List<Ingredient>> ChargerSupplementsAsync() =>
+        (await _db.Ingredients.Where(i => i.PrixSupplement != null).OrderBy(i => i.Nom).ToListAsync())
+            .Where(i => i.EstSupplementDisponible())
+            .ToList();
+
     private async Task PreparerFormulaireAsync(CommandeFormViewModel vm, List<Plat> plats)
     {
         var saisies = vm.Lignes.GroupBy(l => l.PlatId).ToDictionary(g => g.Key, g => g.First());
         var maintenant = DateTime.Now;
+        var supplements = await ChargerSupplementsAsync();
 
         vm.Lignes = plats.Where(p => p.EstDisponible()).Select(p =>
         {
@@ -362,6 +394,10 @@ public class CommandesController : BaseController
                 Quantite = saisie?.Quantite ?? 0,
                 Commentaire = saisie?.Commentaire,
                 IngredientsRetires = saisie?.IngredientsRetires ?? new List<int>(),
+                SupplementsAjoutes = saisie?.SupplementsAjoutes ?? new List<int>(),
+                Supplements = supplements
+                    .Select(i => new SelectListItem($"{i.Nom} (+{i.PrixSupplement!.Value.ToDh()})", i.Id.ToString()))
+                    .ToList(),
                 IngredientsRecette = p.LignesRecette
                     .Select(lr => new SelectListItem(lr.Ingredient!.Nom, lr.IngredientId.ToString()))
                     .ToList()

@@ -1,0 +1,93 @@
+@model CaisseViewModel
+@{
+    ViewData["Title"] = "Caisse";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">Caisse</h2>
+        <div class="text-muted">@DateTime.Today.ToString("dddd d MMMM yyyy")</div>
+    </div>
+    <a asp-action="Caisse" class="btn btn-outline-dark"><i data-lucide="refresh-cw"></i>Actualiser</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card p-3">
+            <span class="stat-icon mb-2"><i data-lucide="hourglass"></i></span>
+            <div class="stat-label">À encaisser</div>
+            <div class="stat-value">@Model.AEncaisser.Count</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card p-3">
+            <span class="stat-icon mb-2"><i data-lucide="receipt"></i></span>
+            <div class="stat-label">Ventes aujourd'hui</div>
+            <div class="stat-value">@Model.VentesDuJour.Count</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card p-3">
+            <span class="stat-icon mb-2"><i data-lucide="wallet"></i></span>
+            <div class="stat-label">Total encaissé aujourd'hui</div>
+            <div class="stat-value">@Model.TotalDuJour.ToDh()</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header title-icon"><i data-lucide="hourglass"></i>Commandes à encaisser</div>
+    <table class="table">
+        <thead><tr><th>N°</th><th>Type</th><th>Table / Client</th><th>Statut</th><th class="text-end">Montant</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.AEncaisser)
+            {
+                <tr>
+                    <td><a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id">@c.Id</a></td>
+                    <td>@c.TypeLibelle</td>
+                    <td>
+                        @if (c is CommandeSurPlace sp) { <span>Table @sp.Table?.Numero</span> }
+                        else if (c is CommandeAEmporter ae) { <span>Retrait @ae.HeureRetraitPrevue.ToString("HH:mm")</span> }
+                        <div class="small text-muted">@c.Client?.NomComplet</div>
+                    </td>
+                    <td><partial name="_StatutCommande" model="c.Statut" /></td>
+                    <td class="text-end fw-semibold text-nowrap">@c.CalculerTotal().ToDh()</td>
+                    <td class="text-end">
+                        @if (DroitsCommande.PeutEncaisser(User, c))
+                        {
+                            <a asp-action="Encaisser" asp-route-commandeId="@c.Id" class="btn btn-sm btn-dark"><i data-lucide="wallet"></i>Encaisser</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.AEncaisser.Count == 0)
+            {
+                <tr><td colspan="6" class="empty">Aucune commande en attente de paiement.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small">Une commande sur place apparaît ici une fois servie ; une commande à emporter dès qu'elle est passée.</p>
+
+<div class="card">
+    <div class="card-header title-icon"><i data-lucide="receipt"></i>Ventes du jour</div>
+    <table class="table">
+        <thead><tr><th>Heure</th><th>Facture</th><th>Commande</th><th>Paiement</th><th>Caissier</th><th class="text-end">Net</th></tr></thead>
+        <tbody>
+            @foreach (var v in Model.VentesDuJour)
+            {
+                <tr>
+                    <td>@v.DateHeure.ToString("HH:mm")</td>
+                    <td><a asp-action="Facture" asp-route-id="@v.Id">@v.Facture?.Numero</a></td>
+                    <td>@v.CommandeId</td>
+                    <td>@v.ModePaiement.ToLabel()</td>
+                    <td>@v.Employe?.NomComplet</td>
+                    <td class="text-end text-nowrap">@v.MontantNet.ToDh()</td>
+                </tr>
+            }
+            @if (Model.VentesDuJour.Count == 0)
+            {
+                <tr><td colspan="6" class="empty">Aucune vente aujourd'hui.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

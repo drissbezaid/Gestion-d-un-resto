@@ -17,7 +17,7 @@
 </div>
 <div class="card">
     <table class="table mb-0">
-        <thead><tr><th>Ingrédient</th><th>Stock</th><th>Seuil d'alerte</th><th>État</th><th></th></tr></thead>
+        <thead><tr><th>Ingrédient</th><th>Stock</th><th>Seuil d'alerte</th><th>Supplément</th><th>État</th><th></th></tr></thead>
         <tbody>
             @foreach (var i in Model)
             {
@@ -26,6 +26,7 @@
                     <td>@i.Nom</td>
                     <td>@i.QuantiteEnStock.ToString("0.###") @unite</td>
                     <td>@i.SeuilAlerte.ToString("0.###") @unite</td>
+                    <td class="text-nowrap">@(i.PrixSupplement.HasValue ? $"+{i.PrixSupplement.Value.ToDh()} ({i.QuantiteSupplement:0.###} {unite})" : "—")</td>
                     <td>
                         @if (i.QuantiteEnStock == 0) { <span class="badge bg-dark">Rupture</span> }
                         else if (i.EstSousSeuil()) { <span class="badge bg-danger">À commander</span> }
@@ -45,7 +46,7 @@
             }
             @if (Model.Count == 0)
             {
-                <tr><td colspan="5" class="text-center text-muted">Aucun ingrédient.</td></tr>
+                <tr><td colspan="6" class="empty">Aucun ingrédient.</td></tr>
             }
         </tbody>
     </table>

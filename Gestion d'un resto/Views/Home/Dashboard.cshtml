@@ -30,10 +30,10 @@
             <div class="stat-value">@Model.TablesLibres</div>
         </div>
     </div>
-    @if (gerant)
+    @if (gerant || User.IsInRole(Roles.Caissier))
     {
         <div class="col-sm-6 col-xl-3">
-            <a asp-controller="Ventes" asp-action="Index" class="card p-3 h-100 text-reset">
+            <a asp-controller="Ventes" asp-action="@(gerant ? "Index" : "Caisse")" class="card p-3 h-100 text-reset">
                 <span class="stat-icon mb-3"><i data-lucide="trending-up"></i></span>
                 <div class="stat-label">Chiffre d'affaires du jour</div>
                 <div class="stat-value">@Model.ChiffreAffairesDuJour.ToDh()</div>

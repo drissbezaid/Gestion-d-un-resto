@@ -58,13 +58,13 @@ public static class DbSeeder
             var boissons = new Categorie { Libelle = "Boissons" };
             db.Categories.AddRange(entrees, plats, desserts, boissons);
 
-            var poulet = new Ingredient { Nom = "Poulet", Unite = Unite.Kg, QuantiteEnStock = 10, SeuilAlerte = 2 };
-            var olives = new Ingredient { Nom = "Olives", Unite = Unite.Kg, QuantiteEnStock = 3, SeuilAlerte = 0.5m };
+            var poulet = new Ingredient { Nom = "Poulet", Unite = Unite.Kg, QuantiteEnStock = 10, SeuilAlerte = 2, PrixSupplement = 15, QuantiteSupplement = 0.1m };
+            var olives = new Ingredient { Nom = "Olives", Unite = Unite.Kg, QuantiteEnStock = 3, SeuilAlerte = 0.5m, PrixSupplement = 5, QuantiteSupplement = 0.03m };
             var citron = new Ingredient { Nom = "Citron confit", Unite = Unite.Piece, QuantiteEnStock = 40, SeuilAlerte = 10 };
             var tomate = new Ingredient { Nom = "Tomate", Unite = Unite.Kg, QuantiteEnStock = 8, SeuilAlerte = 2 };
             var oignon = new Ingredient { Nom = "Oignon", Unite = Unite.Kg, QuantiteEnStock = 6, SeuilAlerte = 1 };
             var pate = new Ingredient { Nom = "Pâte à pizza", Unite = Unite.Piece, QuantiteEnStock = 30, SeuilAlerte = 5 };
-            var mozzarella = new Ingredient { Nom = "Mozzarella", Unite = Unite.Kg, QuantiteEnStock = 4, SeuilAlerte = 1 };
+            var mozzarella = new Ingredient { Nom = "Mozzarella", Unite = Unite.Kg, QuantiteEnStock = 4, SeuilAlerte = 1, PrixSupplement = 10, QuantiteSupplement = 0.05m };
             var orange = new Ingredient { Nom = "Orange", Unite = Unite.Kg, QuantiteEnStock = 15, SeuilAlerte = 3 };
             var lait = new Ingredient { Nom = "Lait", Unite = Unite.L, QuantiteEnStock = 10, SeuilAlerte = 2 };
             var sucre = new Ingredient { Nom = "Sucre", Unite = Unite.Kg, QuantiteEnStock = 5, SeuilAlerte = 1 };

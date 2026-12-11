@@ -193,8 +193,10 @@ public class IngredientsController : BaseController
     }
 
     [HttpPost, Authorize(Roles = Roles.Gerant), ValidateAntiForgeryToken]
-    public async Task<IActionResult> Form([Bind("Id,Nom,Unite,QuantiteEnStock,SeuilAlerte")] Ingredient ingredient)
+    public async Task<IActionResult> Form([Bind("Id,Nom,Unite,QuantiteEnStock,SeuilAlerte,PrixSupplement,QuantiteSupplement")] Ingredient ingredient)
     {
+        if (ingredient.PrixSupplement.HasValue != (ingredient.QuantiteSupplement is > 0))
+            ModelState.AddModelError(nameof(Ingredient.PrixSupplement), "Pour proposer un supplément, renseignez le prix ET la quantité par supplément (ou laissez les deux vides).");
         if (!ModelState.IsValid) return View(ingredient);
         if (ingredient.Id == 0) _db.Ingredients.Add(ingredient); else _db.Ingredients.Update(ingredient);
         await _db.SaveChangesAsync();

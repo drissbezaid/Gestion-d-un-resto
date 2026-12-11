@@ -25,6 +25,17 @@
             <input asp-for="SeuilAlerte" type="number" step="any" min="0" class="form-control" />
             <span asp-validation-for="SeuilAlerte" class="text-danger"></span>
         </div>
+        <div class="col-12"><hr class="my-1" /><div class="small text-muted">Supplément proposé au client (laisser vide si l'ingrédient ne peut pas être ajouté en supplément)</div></div>
+        <div class="col-md-6">
+            <label asp-for="PrixSupplement" class="form-label"></label>
+            <input asp-for="PrixSupplement" type="number" step="0.01" min="0" class="form-control" />
+            <span asp-validation-for="PrixSupplement" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="QuantiteSupplement" class="form-label"></label>
+            <input asp-for="QuantiteSupplement" type="number" step="any" min="0" class="form-control" />
+            <span asp-validation-for="QuantiteSupplement" class="text-danger"></span>
+        </div>
     </div>
     <div class="mt-3">
         <button type="submit" class="btn btn-dark">Enregistrer</button>

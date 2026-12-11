@@ -2,9 +2,7 @@
 @{
     ViewData["Title"] = $"Commande n°{Model.Id}";
     var peutModifier = Model.EstModifiable && (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Serveur));
-    var peutEncaisser = (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Caissier))
-                        && !Model.EstPayee && Model.Statut != StatutCommande.Annulee
-                        && (Model is CommandeAEmporter || Model.Statut == StatutCommande.Servie);
+    var peutEncaisser = DroitsCommande.PeutEncaisser(User, Model);
     var plats = ViewBag.Plats as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
     var ingredients = ViewBag.Ingredients as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
 }
@@ -30,9 +28,8 @@
         }
     </div>
     <div class="d-flex flex-wrap gap-1">
-        @foreach (var s in Enum.GetValues<StatutCommande>().Where(s => Model.PeutPasserA(s)))
+        @foreach (var s in DroitsCommande.StatutsPossibles(User, Model))
         {
-            if (s == StatutCommande.Annulee && Model.EstPayee) { continue; }
             <form asp-action="ChangerStatut" method="post"
                   onsubmit="@(s == StatutCommande.Annulee ? "return confirm('Annuler la commande ?');" : "")">
                 <input type="hidden" name="id" value="@Model.Id" />

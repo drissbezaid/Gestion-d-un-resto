@@ -58,6 +58,8 @@ public class RestaurantContext : DbContext
         // ---------- Quantités : 3 décimales (0,250 kg) ----------
         modelBuilder.Entity<Ingredient>().Property(i => i.QuantiteEnStock).HasPrecision(12, 3);
         modelBuilder.Entity<Ingredient>().Property(i => i.SeuilAlerte).HasPrecision(12, 3);
+        modelBuilder.Entity<Ingredient>().Property(i => i.QuantiteSupplement).HasPrecision(12, 3);
+        modelBuilder.Entity<Ingredient>().Property(i => i.PrixSupplement).HasPrecision(10, 2);
         modelBuilder.Entity<LigneRecette>().Property(l => l.QuantiteNecessaire).HasPrecision(12, 3);
         modelBuilder.Entity<Personnalisation>().Property(p => p.Quantite).HasPrecision(12, 3);
         modelBuilder.Entity<Approvisionnement>().Property(a => a.Quantite).HasPrecision(12, 3);

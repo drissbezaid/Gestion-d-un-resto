@@ -2,7 +2,6 @@
 @{
     ViewData["Title"] = "Commandes";
     var statutCourant = ViewBag.Statut as StatutCommande?;
-    var peutEncaisser = User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Caissier);
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h2>Commandes @(statutCourant.HasValue ? "– " + statutCourant.Value.ToLabel() : (ViewBag.Toutes == true ? "(toutes)" : "du jour"))</h2>
@@ -53,8 +52,7 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-dark"><i data-lucide="eye"></i>Détail</a>
-                        @if (peutEncaisser && !c.EstPayee && c.Statut != StatutCommande.Annulee
-                             && (c is CommandeAEmporter || c.Statut == StatutCommande.Servie))
+                        @if (DroitsCommande.PeutEncaisser(User, c))
                         {
                             <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@c.Id" class="btn btn-sm btn-success"><i data-lucide="wallet"></i>Encaisser</a>
                         }
