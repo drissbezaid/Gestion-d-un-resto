@@ -1,0 +1,70 @@
+@model List<Commande>
+@{
+    ViewData["Title"] = "Commandes";
+    var statutCourant = ViewBag.Statut as StatutCommande?;
+    var peutEncaisser = User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Caissier);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2>Commandes @(statutCourant.HasValue ? "– " + statutCourant.Value.ToLabel() : (ViewBag.Toutes == true ? "(toutes)" : "du jour"))</h2>
+    <div class="d-flex flex-wrap gap-1">
+        <a asp-action="Index" class="btn btn-sm btn-outline-dark">Aujourd'hui</a>
+        @foreach (var s in Enum.GetValues<StatutCommande>())
+        {
+            <a asp-action="Index" asp-route-statut="@s" class="btn btn-sm btn-outline-secondary">@s.ToLabel()</a>
+        }
+        <a asp-action="Index" asp-route-toutes="true" class="btn btn-sm btn-outline-dark">Toutes</a>
+    </div>
+</div>
+
+<div class="card">
+    <table class="table mb-0">
+        <thead>
+            <tr><th>N°</th><th>Heure</th><th>Type</th><th>Table / Client</th><th>Total</th><th>Statut</th><th>Paiement</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Id</td>
+                    <td>@c.DateHeure.ToString("dd/MM HH:mm")</td>
+                    <td>@c.TypeLibelle</td>
+                    <td>
+                        @if (c is CommandeSurPlace sp)
+                        {
+                            <span>Table @sp.Table?.Numero</span>
+                        }
+                        else if (c is CommandeAEmporter ae)
+                        {
+                            <span>Retrait @ae.HeureRetraitPrevue.ToString("HH:mm")</span>
+                        }
+                        <div class="small text-muted">@c.Client?.NomComplet</div>
+                    </td>
+                    <td>@c.CalculerTotal().ToDh()</td>
+                    <td><partial name="_StatutCommande" model="c.Statut" /></td>
+                    <td>
+                        @if (c.EstPayee)
+                        {
+                            <span class="badge bg-success">Payée</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-light text-dark">Non payée</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-dark">Détail</a>
+                        @if (peutEncaisser && !c.EstPayee && c.Statut != StatutCommande.Annulee
+                             && (c is CommandeAEmporter || c.Statut == StatutCommande.Servie))
+                        {
+                            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@c.Id" class="btn btn-sm btn-success">Encaisser</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted">Aucune commande.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

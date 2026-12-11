@@ -1,8 +1,15 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Accueil";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-white rounded-3 text-center card">
+    <h1 class="display-5 fw-bold">Bienvenue chez Les Deux B</h1>
+    <p class="lead text-muted">Une cuisine maison, servie avec le sourire.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+        <a class="btn btn-dark btn-lg" asp-controller="Menu" asp-action="Index">Voir le menu</a>
+        <a class="btn btn-outline-dark btn-lg" asp-controller="Reservations" asp-action="Create">Réserver une table</a>
+        <a class="btn btn-outline-dark btn-lg" asp-controller="Commandes" asp-action="Emporter">Commander à emporter</a>
+    </div>
+    <p class="mt-4 mb-0 small">
+        <a asp-controller="Reservations" asp-action="Annuler">Annuler une réservation</a>
+    </p>
 </div>

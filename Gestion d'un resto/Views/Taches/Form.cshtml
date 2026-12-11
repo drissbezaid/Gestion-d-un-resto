@@ -1,0 +1,39 @@
+@model Tache
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouvelle tâche" : "Modifier la tâche";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:700px">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Libelle" class="form-label"></label>
+        <input asp-for="Libelle" class="form-control" />
+        <span asp-validation-for="Libelle" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-5">
+            <label asp-for="EmployeId" class="form-label"></label>
+            <select asp-for="EmployeId" asp-items="ViewBag.Employes" class="form-select">
+                <option value="">-- Choisir --</option>
+            </select>
+            <span asp-validation-for="EmployeId" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="DateEcheance" class="form-label"></label>
+            <input asp-for="DateEcheance" type="datetime-local" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Statut" class="form-label"></label>
+            <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutTache>()" class="form-select"></select>
+        </div>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,36 @@
+@model List<Promotion>
+@{
+    ViewData["Title"] = "Promotions";
+    var aujourdhui = DateTime.Today;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Promotions</h2>
+    <a asp-action="Form" class="btn btn-dark">+ Nouvelle promotion</a>
+</div>
+<div class="card">
+    <table class="table mb-0">
+        <thead><tr><th>Libellé</th><th>Remise</th><th>Période</th><th>Plats concernés</th><th>État</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Libelle</td>
+                    <td>@(p.Type == TypePromotion.Pourcentage ? $"-{p.Valeur:0.##} %" : $"-{p.Valeur.ToDh()}")</td>
+                    <td>@p.DateDebut.ToString("dd/MM/yyyy") → @p.DateFin.ToString("dd/MM/yyyy")</td>
+                    <td>@string.Join(", ", p.Plats.Select(x => x.Nom))</td>
+                    <td>
+                        @if (p.EstValide(aujourdhui)) { <span class="badge bg-success">En cours</span> }
+                        else if (p.DateDebut > aujourdhui) { <span class="badge bg-info text-dark">À venir</span> }
+                        else { <span class="badge bg-secondary">Terminée</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Form" asp-route-id="@p.Id" class="btn btn-sm btn-outline-dark">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette promotion ?');">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

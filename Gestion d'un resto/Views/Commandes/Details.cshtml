@@ -1,0 +1,156 @@
+@model Commande
+@{
+    ViewData["Title"] = $"Commande n°{Model.Id}";
+    var peutModifier = Model.EstModifiable && (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Serveur));
+    var peutEncaisser = (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Caissier))
+                        && !Model.EstPayee && Model.Statut != StatutCommande.Annulee
+                        && (Model is CommandeAEmporter || Model.Statut == StatutCommande.Servie);
+    var plats = ViewBag.Plats as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+    var ingredients = ViewBag.Ingredients as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+    <div>
+        <h2 class="mb-1">Commande n°@Model.Id <partial name="_StatutCommande" model="Model.Statut" /></h2>
+        <div class="text-muted">
+            @Model.TypeLibelle –
+            @if (Model is CommandeSurPlace sp)
+            {
+                <span>Table @sp.Table?.Numero, @sp.NbCouverts couvert(s)</span>
+            }
+            else if (Model is CommandeAEmporter ae)
+            {
+                <span>retrait prévu à @ae.HeureRetraitPrevue.ToString("dd/MM HH:mm")</span>
+            }
+            – prise le @Model.DateHeure.ToString("dd/MM/yyyy HH:mm")
+            @if (Model.Employe != null) { <span>par @Model.Employe.NomComplet</span> }
+        </div>
+        @if (Model.Client != null)
+        {
+            <div>Client : @Model.Client.NomComplet (@Model.Client.Telephone)</div>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-1">
+        @foreach (var s in Enum.GetValues<StatutCommande>().Where(s => Model.PeutPasserA(s)))
+        {
+            if (s == StatutCommande.Annulee && Model.EstPayee) { continue; }
+            <form asp-action="ChangerStatut" method="post"
+                  onsubmit="@(s == StatutCommande.Annulee ? "return confirm('Annuler la commande ?');" : "")">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="statut" value="@s" />
+                <button class="btn @(s == StatutCommande.Annulee ? "btn-outline-danger" : "btn-primary")">→ @s.ToLabel()</button>
+            </form>
+        }
+        @if (peutEncaisser)
+        {
+            <a asp-controller="Ventes" asp-action="Encaisser" asp-route-commandeId="@Model.Id" class="btn btn-success">Encaisser</a>
+        }
+        @if (Model.Vente != null)
+        {
+            <a asp-controller="Ventes" asp-action="Facture" asp-route-id="@Model.Vente.Id" class="btn btn-outline-success">Facture @Model.Vente.Facture?.Numero</a>
+        }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <table class="table mb-0">
+        <thead>
+            <tr><th>Plat</th><th>Qté</th><th>Prix unit.</th><th>Personnalisation</th><th class="text-end">Sous-total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model.Lignes)
+            {
+                <tr>
+                    <td>
+                        @l.Plat?.Nom
+                        @if (l.Promotion != null) { <span class="badge bg-danger">@l.Promotion.Libelle</span> }
+                        @if (!string.IsNullOrEmpty(l.Commentaire)) { <div class="small text-muted">« @l.Commentaire »</div> }
+                    </td>
+                    <td>@l.Quantite</td>
+                    <td>@l.PrixUnitaire.ToDh()</td>
+                    <td>
+                        @foreach (var p in l.Personnalisations)
+                        {
+                            <span class="badge bg-light text-dark border">
+                                @p.Description
+                                @if (p.SupplementPrix > 0) { <text>(+@p.SupplementPrix.ToDh())</text> }
+                                @if (peutModifier)
+                                {
+                                    <form asp-action="SupprimerPersonnalisation" asp-route-id="@p.Id" method="post" class="d-inline">
+                                        <button class="btn btn-link btn-sm p-0 text-danger" title="Supprimer">✕</button>
+                                    </form>
+                                }
+                            </span>
+                        }
+                        @if (peutModifier && ingredients != null)
+                        {
+                            <details class="mt-1">
+                                <summary class="small">Personnaliser</summary>
+                                <form asp-action="Personnaliser" method="post" class="row g-1 mt-1">
+                                    <input type="hidden" name="LigneCommandeId" value="@l.Id" />
+                                    <div class="col-6">
+                                        <select name="Type" class="form-select form-select-sm">
+                                            <option value="@TypePersonnalisation.Retrait">Retirer</option>
+                                            <option value="@TypePersonnalisation.Ajout">Ajouter</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <select name="IngredientId" class="form-select form-select-sm">
+                                            @foreach (var ing in ingredients)
+                                            {
+                                                <option value="@ing.Value">@ing.Text</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <input name="Quantite" type="number" step="any" min="0" value="0" class="form-control form-control-sm" title="Quantité ajoutée (par plat)" placeholder="Qté ajoutée" />
+                                    </div>
+                                    <div class="col-6">
+                                        <input name="SupplementPrix" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm" title="Supplément en DH" placeholder="Supplément DH" />
+                                    </div>
+                                    <div class="col-12"><button class="btn btn-sm btn-outline-dark w-100">Ajouter la personnalisation</button></div>
+                                </form>
+                            </details>
+                        }
+                    </td>
+                    <td class="text-end">@l.CalculerSousTotal().ToDh()</td>
+                    <td class="text-end">
+                        @if (peutModifier)
+                        {
+                            <form asp-action="SupprimerLigne" method="post" onsubmit="return confirm('Supprimer cette ligne ?');">
+                                <input type="hidden" name="ligneId" value="@l.Id" />
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            <tr class="fw-bold">
+                <td colspan="4">Total</td>
+                <td class="text-end">@Model.CalculerTotal().ToDh()</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+@if (peutModifier && plats != null)
+{
+    <div class="card p-3">
+        <h5>Ajouter un plat</h5>
+        <form asp-action="AjouterLigne" asp-route-id="@Model.Id" method="post" class="row g-2">
+            <div class="col-md-5">
+                <select name="platId" class="form-select">
+                    @foreach (var p in plats)
+                    {
+                        <option value="@p.Value">@p.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><input name="quantite" type="number" min="1" max="100" value="1" class="form-control" /></div>
+            <div class="col-md-3"><input name="commentaire" class="form-control" placeholder="Remarque" /></div>
+            <div class="col-md-2"><button class="btn btn-dark w-100">Ajouter</button></div>
+        </form>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-link mt-3">← Retour aux commandes</a>

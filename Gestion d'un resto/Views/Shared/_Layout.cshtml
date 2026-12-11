@@ -1,47 +1,143 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Gestion_d_un_resto</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Les Deux B</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Gestion_d_un_resto.styles.css" asp-append-version="true" />
+    <style>
+        body { background: #f7f5f2; }
+        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
+        .card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .table td, .table th { vertical-align: middle; }
+        @@media print { .no-print { display: none !important; } body { background: #fff; } }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    @{
+        var connecte = User.Identity?.IsAuthenticated == true;
+        var gerant = User.IsInRole(Roles.Gerant);
+        var serveur = User.IsInRole(Roles.Serveur);
+        var cuisinier = User.IsInRole(Roles.Cuisinier);
+        var caissier = User.IsInRole(Roles.Caissier);
+    }
+    <header class="no-print">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Gestion_d_un_resto</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">🍽️ Les Deux B</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Menu" asp-action="Index">Menu</a></li>
+
+                        @if (!connecte)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Create">Réserver une table</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Commandes" asp-action="Emporter">Commander à emporter</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Annuler">Annuler une réservation</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Commandes</a>
+                                <ul class="dropdown-menu">
+                                    @if (gerant || serveur)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Commandes" asp-action="CreerSurPlace">Nouvelle commande sur place</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Commandes" asp-action="Emporter">Nouvelle commande à emporter</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-controller="Commandes" asp-action="Index">Commandes du jour</a></li>
+                                    @if (gerant || serveur || cuisinier)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Cuisine" asp-action="Index">Écran cuisine</a></li>
+                                    }
+                                </ul>
+                            </li>
+
+                            @if (gerant || serveur)
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Index">Réservations</a></li>
+                                <li class="nav-item"><a class="nav-link" asp-controller="Tables" asp-action="Index">Tables</a></li>
+                            }
+
+                            @if (gerant || cuisinier)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Stock</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Ingredients" asp-action="Index">Niveaux de stock</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Ingredients" asp-action="Index" asp-route-alertes="true">Alertes de rupture</a></li>
+                                        @if (gerant)
+                                        {
+                                            <li><hr class="dropdown-divider" /></li>
+                                            <li><a class="dropdown-item" asp-controller="Plats" asp-action="Index">Plats du menu</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Catégories</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Approvisionnements" asp-action="Index">Approvisionnements</a></li>
+                                            <li><a class="dropdown-item" asp-controller="Fournisseurs" asp-action="Index">Fournisseurs</a></li>
+                                        }
+                                    </ul>
+                                </li>
+                            }
+
+                            @if (gerant)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Ventes</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Ventes" asp-action="Index">Historique des ventes</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Promotions" asp-action="Index">Promotions</a></li>
+                                    </ul>
+                                </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Personnel</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Employes" asp-action="Index">Employés</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Rôles</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Planning" asp-action="Index">Planning</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Taches" asp-action="Index">Tâches</a></li>
+                                    </ul>
+                                </li>
+                            }
+                            else if (caissier)
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Commandes" asp-action="Index" asp-route-statut="@StatutCommande.Servie">À encaisser</a></li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav">
+                        @if (connecte)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="MonEspace" asp-action="Index">👤 @User.Identity!.Name</a></li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link">Déconnexion</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Espace employé</a></li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+    <div class="container pb-5">
+        <partial name="_Messages" />
+        @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Gestion_d_un_resto - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
+    <footer class="text-center text-muted small py-3 no-print">
+        &copy; @DateTime.Now.Year - Restaurant Les Deux B
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,0 +1,50 @@
+@model List<Table>
+@{
+    ViewData["Title"] = "Tables";
+    var gerant = User.IsInRole(Roles.Gerant);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Tables de la salle</h2>
+    @if (gerant)
+    {
+        <a asp-action="Form" class="btn btn-dark">+ Nouvelle table</a>
+    }
+</div>
+<div class="row g-3">
+    @foreach (var t in Model)
+    {
+        var couleur = t.Statut switch
+        {
+            StatutTable.Libre => "success",
+            StatutTable.Reservee => "warning",
+            _ => "danger"
+        };
+        <div class="col-6 col-md-3">
+            <div class="card p-3 border-start border-4 border-@couleur">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-0">Table @t.Numero</h5>
+                    <span class="badge bg-@couleur">@t.Statut.ToLabel()</span>
+                </div>
+                <div class="text-muted small mb-2">@t.Capacite personnes</div>
+                <form asp-action="ChangerStatut" asp-route-id="@t.Id" method="post" class="d-flex gap-1">
+                    <select name="statut" class="form-select form-select-sm">
+                        @foreach (var s in Enum.GetValues<StatutTable>())
+                        {
+                            <option value="@s" selected="@(s == t.Statut)">@s.ToLabel()</option>
+                        }
+                    </select>
+                    <button class="btn btn-sm btn-outline-dark">OK</button>
+                </form>
+                @if (gerant)
+                {
+                    <div class="mt-2 d-flex gap-1">
+                        <a asp-action="Form" asp-route-id="@t.Id" class="btn btn-sm btn-link p-0">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@t.Id" method="post" onsubmit="return confirm('Supprimer cette table ?');">
+                            <button class="btn btn-sm btn-link text-danger p-0 ms-2">Supprimer</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

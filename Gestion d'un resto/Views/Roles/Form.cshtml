@@ -1,0 +1,22 @@
+@model Role
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouveau rôle" : "Modifier le rôle";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:600px">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Libelle" class="form-label"></label>
+        <input asp-for="Libelle" class="form-control" />
+        <span asp-validation-for="Libelle" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

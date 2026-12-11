@@ -1,0 +1,27 @@
+@model Table
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouvelle table" : "Modifier la table";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:500px">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Numero" class="form-label"></label>
+        <input asp-for="Numero" class="form-control" min="1" />
+        <span asp-validation-for="Numero" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Capacite" class="form-label"></label>
+        <input asp-for="Capacite" class="form-control" min="1" />
+        <span asp-validation-for="Capacite" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Statut" class="form-label"></label>
+        <select asp-for="Statut" asp-items="Html.GetEnumSelectList<StatutTable>()" class="form-select"></select>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

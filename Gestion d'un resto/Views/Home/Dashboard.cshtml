@@ -1,0 +1,94 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+<h2 class="mb-4">Bonjour @User.Identity!.Name</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Commandes en cours</div>
+            <div class="fs-2 fw-bold">@Model.CommandesEnCours</div>
+            <a asp-controller="Commandes" asp-action="Index" class="small">Voir</a>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Réservations aujourd'hui</div>
+            <div class="fs-2 fw-bold">@Model.ReservationsDuJour</div>
+            @if (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Serveur))
+            {
+                <a asp-controller="Reservations" asp-action="Index" asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")" class="small">Voir</a>
+            }
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3">
+            <div class="text-muted small">Tables libres</div>
+            <div class="fs-2 fw-bold">@Model.TablesLibres</div>
+        </div>
+    </div>
+    @if (User.IsInRole(Roles.Gerant))
+    {
+        <div class="col-md-3">
+            <div class="card p-3">
+                <div class="text-muted small">Chiffre d'affaires du jour</div>
+                <div class="fs-2 fw-bold">@Model.ChiffreAffairesDuJour.ToDh()</div>
+                <a asp-controller="Ventes" asp-action="Index" class="small">Historique</a>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    @if (User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Cuisinier))
+    {
+        <div class="col-md-6">
+            <div class="card p-3 h-100">
+                <h5>⚠️ Alertes de stock</h5>
+                @if (Model.AlertesStock.Count == 0)
+                {
+                    <p class="text-success mb-0">Aucun ingrédient sous le seuil d'alerte.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var i in Model.AlertesStock)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@i.Nom</span>
+                                <span class="text-danger">@i.QuantiteEnStock.ToString("0.###") @i.Unite.ToLabel() (seuil @i.SeuilAlerte.ToString("0.###"))</span>
+                            </li>
+                        }
+                    </ul>
+                    @if (User.IsInRole(Roles.Gerant))
+                    {
+                        <a asp-controller="Approvisionnements" asp-action="Create" class="btn btn-sm btn-outline-dark mt-2">Enregistrer un approvisionnement</a>
+                    }
+                }
+            </div>
+        </div>
+    }
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>📋 Mes tâches</h5>
+            @if (Model.MesTaches.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucune tâche en cours.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var t in Model.MesTaches)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@t.Libelle</span>
+                            <span class="small text-muted">@t.DateEcheance.ToString("dd/MM HH:mm") – @t.Statut.ToLabel()</span>
+                        </li>
+                    }
+                </ul>
+            }
+            <a asp-controller="MonEspace" asp-action="Index" class="small mt-2">Mon planning et mes tâches</a>
+        </div>
+    </div>
+</div>

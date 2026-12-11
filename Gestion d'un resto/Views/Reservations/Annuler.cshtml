@@ -1,0 +1,26 @@
+@model AnnulationReservationViewModel
+@{
+    ViewData["Title"] = "Annuler une réservation";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-3">Annuler une réservation</h3>
+            <form asp-action="Annuler" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="NumeroReservation" class="form-label"></label>
+                    <input asp-for="NumeroReservation" class="form-control" />
+                    <span asp-validation-for="NumeroReservation" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Telephone" class="form-label"></label>
+                    <input asp-for="Telephone" class="form-control" />
+                    <span asp-validation-for="Telephone" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-danger">Annuler ma réservation</button>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

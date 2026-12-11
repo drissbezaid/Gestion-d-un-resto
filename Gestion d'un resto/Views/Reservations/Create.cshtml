@@ -1,0 +1,49 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "Réserver une table";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h3 class="mb-3">Réserver une table</h3>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Nom" class="form-label"></label>
+                        <input asp-for="Nom" class="form-control" />
+                        <span asp-validation-for="Nom" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Prenom" class="form-label"></label>
+                        <input asp-for="Prenom" class="form-control" />
+                        <span asp-validation-for="Prenom" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Telephone" class="form-label"></label>
+                        <input asp-for="Telephone" class="form-control" />
+                        <span asp-validation-for="Telephone" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DateHeure" class="form-label"></label>
+                        <input asp-for="DateHeure" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="DateHeure" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NbPersonnes" class="form-label"></label>
+                        <input asp-for="NbPersonnes" class="form-control" min="1" max="50" />
+                        <span asp-validation-for="NbPersonnes" class="text-danger"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-dark mt-4">Envoyer la demande</button>
+                <p class="text-muted small mt-2 mb-0">Votre réservation sera confirmée par notre équipe.</p>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

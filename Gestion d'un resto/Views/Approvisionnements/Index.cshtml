@@ -1,0 +1,31 @@
+@model List<Approvisionnement>
+@{
+    ViewData["Title"] = "Approvisionnements";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Approvisionnements</h2>
+    <a asp-action="Create" class="btn btn-dark">+ Enregistrer un approvisionnement</a>
+</div>
+<div class="card">
+    <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Ingrédient</th><th>Quantité</th><th>Prix unit.</th><th>Coût total</th><th>Fournisseur</th><th>Reçu par</th></tr></thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@a.Ingredient?.Nom</td>
+                    <td>@a.Quantite.ToString("0.###") @a.Ingredient?.Unite.ToLabel()</td>
+                    <td>@a.PrixAchatUnitaire.ToDh()</td>
+                    <td>@a.CoutTotal.ToDh()</td>
+                    <td>@a.Fournisseur?.RaisonSociale</td>
+                    <td>@a.Employe?.NomComplet</td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted">Aucun approvisionnement.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
