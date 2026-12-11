@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Gestion_d_un_resto</RootNamespace>
+    <!-- Nom d'assembly sans apostrophe : sinon Add-Migration échoue
+         ("Could not load assembly 'Gestion d'un resto'"). -->
+    <AssemblyName>GestionDunResto</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
