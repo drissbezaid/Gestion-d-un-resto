@@ -121,12 +121,16 @@ public class LignePanierViewModel
     /// <summary>Ingrédients de la recette que le client ne veut pas.</summary>
     public List<int> IngredientsRetires { get; set; } = new();
 
+    /// <summary>Ingrédients ajoutés en supplément (payants).</summary>
+    public List<int> SupplementsAjoutes { get; set; } = new();
+
     // Affichage uniquement
     [ValidateNever] public string PlatNom { get; set; } = string.Empty;
     [ValidateNever] public string Categorie { get; set; } = string.Empty;
     [ValidateNever] public decimal Prix { get; set; }
     [ValidateNever] public decimal PrixPromo { get; set; }
     [ValidateNever] public List<SelectListItem> IngredientsRecette { get; set; } = new();
+    [ValidateNever] public List<SelectListItem> Supplements { get; set; } = new();
 }
 
 public class PersonnalisationFormViewModel
@@ -160,6 +164,13 @@ public class EncaissementViewModel
 
     [Range(0, 100), Display(Name = "Taux de TVA (%)")]
     public decimal TauxTVA { get; set; } = 10;
+}
+
+public class CaisseViewModel
+{
+    public List<Commande> AEncaisser { get; set; } = new();
+    public List<Vente> VentesDuJour { get; set; } = new();
+    public decimal TotalDuJour => VentesDuJour.Sum(v => v.MontantNet);
 }
 
 public class HistoriqueVentesViewModel

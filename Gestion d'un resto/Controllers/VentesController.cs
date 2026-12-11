@@ -13,6 +13,30 @@ public class VentesController : BaseController
 {
     public VentesController(RestaurantContext db) : base(db) { }
 
+    /// <summary>Caisse : commandes à encaisser + ventes du jour.</summary>
+    public async Task<IActionResult> Caisse()
+    {
+        var aEncaisser = await _db.Commandes
+            .Where(c => c.Vente == null && c.Statut != StatutCommande.Annulee
+                        && (c is CommandeAEmporter || c.Statut == StatutCommande.Servie))
+            .Include(c => c.Client)
+            .Include(c => ((CommandeSurPlace)c).Table)
+            .Include(c => c.Lignes).ThenInclude(l => l.Personnalisations)
+            .OrderBy(c => c.DateHeure)
+            .AsSplitQuery()
+            .ToListAsync();
+
+        var aujourdhui = DateTime.Today;
+        var ventesDuJour = await _db.Ventes
+            .Where(v => v.DateHeure >= aujourdhui)
+            .Include(v => v.Facture)
+            .Include(v => v.Employe)
+            .OrderByDescending(v => v.DateHeure)
+            .ToListAsync();
+
+        return View(new CaisseViewModel { AEncaisser = aEncaisser, VentesDuJour = ventesDuJour });
+    }
+
     /// <summary>Cas « Consulter l'historique des ventes » (gérant).</summary>
     [Authorize(Roles = Roles.Gerant)]
     public async Task<IActionResult> Index(DateTime? du, DateTime? au)
@@ -50,14 +74,10 @@ public class VentesController : BaseController
         if (commande == null) return NotFound();
         vm.Commande = commande;
 
-        if (commande.Vente != null)
-            ModelState.AddModelError(string.Empty, "Cette commande est déjà payée.");
-        if (commande.Statut == StatutCommande.Annulee)
-            ModelState.AddModelError(string.Empty, "Une commande annulée ne peut pas être encaissée.");
-        if (commande is CommandeSurPlace && commande.Statut != StatutCommande.Servie)
-            ModelState.AddModelError(string.Empty, "Une commande sur place s'encaisse une fois servie.");
-        if (commande.Lignes.Count == 0)
-            ModelState.AddModelError(string.Empty, "La commande est vide.");
+        if (!DroitsCommande.PeutEncaisser(User, commande))
+            ModelState.AddModelError(string.Empty, commande.EstPayee
+                ? "Cette commande est déjà payée."
+                : "Cette commande ne peut pas être encaissée maintenant (annulée, vide, ou sur place pas encore servie).");
 
         var montantBrut = commande.CalculerTotal();
         if (vm.RemiseExceptionnelle > montantBrut)
@@ -80,6 +100,10 @@ public class VentesController : BaseController
 
         if (commande is CommandeSurPlace surPlace)
             await LibererTableSiPossibleAsync(surPlace);
+
+        // À emporter déjà prête : le client paie et repart avec sa commande
+        if (commande is CommandeAEmporter && commande.PeutPasserA(StatutCommande.Retiree))
+            commande.ChangerStatut(StatutCommande.Retiree);
 
         await _db.SaveChangesAsync();
         Succes($"Commande n°{commande.Id} encaissée : {vente.MontantNet.ToDh()}.");

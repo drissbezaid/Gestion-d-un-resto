@@ -84,11 +84,23 @@ public class Ingredient
     [Range(0, 1000000), Display(Name = "Seuil d'alerte")]
     public decimal SeuilAlerte { get; set; }
 
+    /// <summary>Prix facturé quand le client ajoute cet ingrédient en supplément (vide = pas proposé en supplément).</summary>
+    [Range(0, 10000), Display(Name = "Prix du supplément (DH)")]
+    public decimal? PrixSupplement { get; set; }
+
+    /// <summary>Quantité d'ingrédient consommée par supplément (ex. 0,05 kg de mozzarella).</summary>
+    [Range(0, 100000), Display(Name = "Quantité par supplément")]
+    public decimal? QuantiteSupplement { get; set; }
+
     public ICollection<LigneRecette> LignesRecette { get; set; } = new List<LigneRecette>();
     public ICollection<Approvisionnement> Approvisionnements { get; set; } = new List<Approvisionnement>();
     public ICollection<Personnalisation> Personnalisations { get; set; } = new List<Personnalisation>();
 
     public bool EstSousSeuil() => QuantiteEnStock <= SeuilAlerte;
+
+    /// <summary>Proposé en supplément au client : prix et quantité définis, et assez de stock pour une portion.</summary>
+    public bool EstSupplementDisponible() =>
+        PrixSupplement.HasValue && QuantiteSupplement is > 0 && QuantiteEnStock >= QuantiteSupplement.Value;
 
     public void Approvisionner(decimal quantite)
     {

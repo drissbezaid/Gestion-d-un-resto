@@ -9,6 +9,14 @@ Elle est développée en ASP.NET Core MVC avec Entity Framework Core et SQL Serv
 2. Les paquets NuGet `Microsoft.EntityFrameworkCore.SqlServer` et `Microsoft.EntityFrameworkCore.Tools` sont déjà déclarés dans le `.csproj`. Visual Studio les restaure automatiquement.
 3. Lancer avec le profil **https** (F5). La base SQL Server LocalDB est **créée automatiquement** au premier lancement : aucune commande n'est nécessaire.
 
+### Base de données dans SSMS
+
+Le script `Database/GestionDunResto.sql` crée la base complète (tables, clés, relations, données de démonstration).
+Dans SSMS : se connecter à `(localdb)\MSSQLLocalDB`, ouvrir le script, F5.
+Les noms sont ceux d'Entity Framework : l'application utilise directement cette base.
+
+> Après une mise à jour qui modifie les modèles, supprimez l'ancienne base (bloc `DROP DATABASE` en tête du script) puis relancez le script ou l'application.
+
 ### Migrations (facultatif)
 
 Pour utiliser des migrations, supprimez d'abord la base créée automatiquement : *Affichage → Explorateur d'objets SQL Server*, puis `(localdb)\MSSQLLocalDB` → base `GestionDunResto` → Supprimer.
@@ -62,25 +70,39 @@ Les montants et les quantités sont de type `decimal`, le type adapté en C# pou
 | Réserver une table / Annuler sa réservation | `ReservationsController.Create` / `Annuler` |
 | Gérer les réservations | `ReservationsController.Index`, `Confirmer`, `Honorer` |
 | Prendre une commande sur place / Commander à emporter | `CommandesController.CreerSurPlace` / `Emporter` |
-| Personnaliser la commande (extend) | Cases « Sans … » du formulaire + `CommandesController.Personnaliser` |
+| Personnaliser la commande (extend) | Cases « Sans … » / « Avec … (supplément) » du formulaire + `CommandesController.Personnaliser` |
 | Modifier / annuler une commande | `CommandesController.AjouterLigne`, `SupprimerLigne`, `ChangerStatut` |
 | Consulter les commandes à préparer / Mettre à jour l'état | `CuisineController.Index` + `CommandesController.ChangerStatut` |
 | Gérer les plats (include Définir la composition) | `PlatsController` (`Details` = recette) |
 | Gérer les ingrédients / Niveaux de stock / Alertes | `IngredientsController` |
 | Enregistrer un approvisionnement | `ApprovisionnementsController.Create` |
-| Encaisser (include Générer la facture, extend Remise) | `VentesController.Encaisser` → `Facture` |
+| Encaisser (include Générer la facture, extend Remise) | `VentesController.Caisse` → `Encaisser` → `Facture` |
+| Gestion des clients | `ClientsController` (liste, recherche, fiche avec historique) |
 | Gérer les promotions | `PromotionsController` |
 | Consulter l'historique des ventes | `VentesController.Index` |
 | Gérer les employés / Attribuer les rôles | `EmployesController`, `RolesController` |
 | Planifier les horaires / Affecter les tâches | `PlanningController`, `TachesController` |
 | S'authentifier / Consulter son planning | `AccountController.Login`, `MonEspaceController` |
 
+## Rôles et accès
+
+| Rôle | Accès |
+|---|---|
+| Client (visiteur) | Menu, réserver / annuler une réservation, commander à emporter avec suppléments |
+| Serveur | Commandes sur place et à emporter, modification / annulation (tant qu'en attente), passage à *Servie* / *Retirée*, réservations, tables, clients |
+| Cuisinier | Écran cuisine : *En préparation* puis *Prête* ; niveaux de stock et alertes |
+| Caissier | Caisse : encaissement, remise, facture ; passage à *Retirée* |
+| Gérant | Tout, plus menu, stocks, promotions, historique des ventes et personnel |
+
+Les droits sur les statuts de commande sont centralisés dans `Helpers/DroitsCommande.cs`.
+
 ## Règles de gestion
 
 - **Cycle d'une commande :** *En attente → En préparation → Prête → Servie* (sur place) ou *Retirée* (à emporter). Une commande ne peut être modifiée ou annulée que tant qu'elle est *En attente*.
 - **Stock :** le passage en préparation décrémente le stock selon la recette de chaque plat. Un ingrédient retiré par le client n'est pas consommé, un ingrédient ajouté est consommé en plus. Si un ingrédient manque, le passage est refusé.
 - **Disponibilité :** un plat n'est proposé que s'il est actif, qu'il a une recette et que tous ses ingrédients sont en stock.
+- **Suppléments :** un ingrédient avec un *prix de supplément* et une *quantité par supplément* est proposé au client (« Avec : … »). Le supplément est facturé et consommé dans le stock.
 - **Promotions :** la meilleure promotion valide est appliquée automatiquement, et le prix est figé dans la ligne de commande.
-- **Encaissement :** une commande sur place s'encaisse une fois servie, et le paiement libère la table.
+- **Encaissement :** la page *Caisse* liste les commandes à encaisser. Une commande sur place s'encaisse une fois servie et le paiement libère la table ; une commande à emporter s'encaisse dès qu'elle est passée et passe à *Retirée* si elle était prête.
 - **Facture :** TTC = montant payé, HT = TTC / (1 + TVA). La TVA est de 10 % par défaut et se modifie à l'encaissement.
 - **Sécurité :** mots de passe hachés (`PasswordHasher`), accès contrôlés par rôle (Gérant, Serveur, Cuisinier, Caissier).

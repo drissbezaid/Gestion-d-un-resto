@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
@@ -63,10 +63,11 @@
                     {
                         <a class="side-link @(Actif("Reservations", "Index") + Actif("Reservations", "Confirmer"))" asp-controller="Reservations" asp-action="Index"><i data-lucide="calendar-days"></i><span>Réservations</span></a>
                         <a class="side-link @Actif("Tables")" asp-controller="Tables" asp-action="Index"><i data-lucide="layout-grid"></i><span>Tables</span></a>
+                        <a class="side-link @Actif("Clients")" asp-controller="Clients" asp-action="Index"><i data-lucide="contact"></i><span>Clients</span></a>
                     }
-                    @if (caissier && !gerant)
+                    @if (gerant || caissier)
                     {
-                        <a class="side-link" asp-controller="Commandes" asp-action="Index" asp-route-statut="@StatutCommande.Servie"><i data-lucide="wallet"></i><span>À encaisser</span></a>
+                        <a class="side-link @(Actif("Ventes", "Caisse") + Actif("Ventes", "Encaisser") + Actif("Ventes", "Facture"))" asp-controller="Ventes" asp-action="Caisse"><i data-lucide="wallet"></i><span>Caisse</span></a>
                     }
 
                     @if (gerant || cuisinier)

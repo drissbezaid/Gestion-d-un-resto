@@ -37,7 +37,7 @@
                             </li>
                         }
                     </ul>
-                    @foreach (var suivant in Enum.GetValues<StatutCommande>().Where(s => s != StatutCommande.Annulee && c.PeutPasserA(s)))
+                    @foreach (var suivant in DroitsCommande.StatutsPossibles(User, c).Where(s => s != StatutCommande.Annulee))
                     {
                         <form asp-controller="Commandes" asp-action="ChangerStatut" method="post">
                             <input type="hidden" name="id" value="@c.Id" />

@@ -1,0 +1,75 @@
+@model Client
+@{
+    ViewData["Title"] = Model.NomComplet;
+    var commandesPayees = Model.Commandes.Where(c => c.Vente != null).ToList();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-2">
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon" style="width:56px;height:56px"><i data-lucide="user"></i></span>
+        <div>
+            <h2 class="mb-0">@Model.NomComplet</h2>
+            <div class="text-muted">@Model.Telephone @(string.IsNullOrEmpty(Model.Email) ? "" : " · " + Model.Email)</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Form" asp-route-id="@Model.Id" class="btn btn-outline-dark"><i data-lucide="pencil"></i>Modifier</a>
+        <a asp-action="Index" class="btn btn-outline-dark"><i data-lucide="arrow-left"></i>Tous les clients</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4"><div class="card p-3"><div class="stat-label">Réservations</div><div class="stat-value">@Model.Reservations.Count</div></div></div>
+    <div class="col-sm-4"><div class="card p-3"><div class="stat-label">Commandes</div><div class="stat-value">@Model.Commandes.Count</div></div></div>
+    <div class="col-sm-4"><div class="card p-3"><div class="stat-label">Total payé</div><div class="stat-value">@commandesPayees.Sum(c => c.Vente!.MontantNet).ToDh()</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header title-icon"><i data-lucide="calendar-days"></i>Réservations</div>
+            <table class="table">
+                <thead><tr><th>N°</th><th>Date</th><th>Pers.</th><th>Tables</th><th>Statut</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Reservations.OrderByDescending(r => r.DateHeure))
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td class="text-nowrap">@r.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@r.NbPersonnes</td>
+                            <td>@string.Join(", ", r.Tables.OrderBy(t => t.Numero).Select(t => t.Numero))</td>
+                            <td>@r.Statut.ToLabel()</td>
+                        </tr>
+                    }
+                    @if (Model.Reservations.Count == 0)
+                    {
+                        <tr><td colspan="5" class="empty">Aucune réservation.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header title-icon"><i data-lucide="receipt"></i>Commandes</div>
+            <table class="table">
+                <thead><tr><th>N°</th><th>Date</th><th>Type</th><th class="text-end">Total</th><th>Statut</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Commandes.OrderByDescending(c => c.DateHeure))
+                    {
+                        <tr>
+                            <td><a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id">@c.Id</a></td>
+                            <td class="text-nowrap">@c.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@c.TypeLibelle</td>
+                            <td class="text-end text-nowrap">@c.CalculerTotal().ToDh()</td>
+                            <td><partial name="_StatutCommande" model="c.Statut" /> @if (c.EstPayee) { <span class="badge bg-success">Payée</span> }</td>
+                        </tr>
+                    }
+                    @if (Model.Commandes.Count == 0)
+                    {
+                        <tr><td colspan="5" class="empty">Aucune commande.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
