@@ -1,0 +1,32 @@
+@model ConfirmerReservationViewModel
+@{
+    ViewData["Title"] = "Confirmer une réservation";
+    var r = Model.Reservation;
+}
+<h2>Confirmer la réservation n°@r.Id</h2>
+<p class="text-muted">
+    @r.Client?.NomComplet – @r.NbPersonnes personne(s) – le @r.DateHeure.ToString("dd/MM/yyyy à HH:mm")
+</p>
+
+<form asp-action="Confirmer" asp-route-id="@r.Id" method="post" class="card p-4">
+    <h5>Choisir la ou les tables (capacité totale ≥ @r.NbPersonnes)</h5>
+    @if (Model.TablesDisponibles.Count == 0)
+    {
+        <p class="text-danger">Aucune table n'est libre à cette heure.</p>
+    }
+    <div class="row">
+        @foreach (var t in Model.TablesDisponibles)
+        {
+            <div class="col-md-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="tableIds" value="@t.Id" id="table-@t.Id" />
+                    <label class="form-check-label" for="table-@t.Id">Table @t.Numero (@t.Capacite pers.)</label>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success">Confirmer</button>
+        <a asp-action="Index" class="btn btn-link">Retour</a>
+    </div>
+</form>

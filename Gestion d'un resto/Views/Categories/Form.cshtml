@@ -1,0 +1,18 @@
+@model Categorie
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouvelle catégorie" : "Modifier la catégorie";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:500px">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Libelle" class="form-label"></label>
+        <input asp-for="Libelle" class="form-control" />
+        <span asp-validation-for="Libelle" class="text-danger"></span>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

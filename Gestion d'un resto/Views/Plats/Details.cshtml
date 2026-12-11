@@ -1,0 +1,80 @@
+@model Plat
+@{
+    ViewData["Title"] = Model.Nom;
+    var ingredients = ViewBag.Ingredients as List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? new();
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Nom</h2>
+        <div class="text-muted">@Model.Categorie?.Libelle – @Model.Prix.ToDh() @(Model.Actif ? "" : "(inactif)")</div>
+    </div>
+    <a asp-action="Form" asp-route-id="@Model.Id" class="btn btn-outline-dark">Modifier le plat</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Composition (quantités pour 1 plat)</div>
+    <table class="table mb-0">
+        <thead><tr><th>Ingrédient</th><th>Quantité nécessaire</th><th>Stock actuel</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var lr in Model.LignesRecette.OrderBy(l => l.Ingredient?.Nom))
+            {
+                var unite = lr.Ingredient!.Unite.ToLabel();
+                <tr class="@(lr.Ingredient.QuantiteEnStock < lr.QuantiteNecessaire ? "table-danger" : "")">
+                    <td>@lr.Ingredient.Nom</td>
+                    <td>
+                        <form asp-action="AjouterIngredient" method="post" class="d-flex gap-1" style="max-width:220px">
+                            <input type="hidden" name="platId" value="@Model.Id" />
+                            <input type="hidden" name="ingredientId" value="@lr.IngredientId" />
+                            <input name="quantiteNecessaire" type="number" step="any" min="0.001" value="@lr.QuantiteNecessaire.ToString("0.###")" class="form-control form-control-sm" />
+                            <span class="small align-self-center">@unite</span>
+                            <button class="btn btn-sm btn-outline-dark" title="Mettre à jour">✓</button>
+                        </form>
+                    </td>
+                    <td>@lr.Ingredient.QuantiteEnStock.ToString("0.###") @unite</td>
+                    <td class="text-end">
+                        <form asp-action="RetirerIngredient" method="post" class="d-inline">
+                            <input type="hidden" name="platId" value="@Model.Id" />
+                            <input type="hidden" name="ingredientId" value="@lr.IngredientId" />
+                            <button class="btn btn-sm btn-outline-danger">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (Model.LignesRecette.Count == 0)
+            {
+                <tr><td colspan="4" class="text-warning">Aucun ingrédient : ce plat n'apparaîtra pas comme disponible.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (ingredients.Count > 0)
+{
+    <form asp-action="AjouterIngredient" method="post" class="card p-3 row g-2 flex-row mx-0">
+        <input type="hidden" name="platId" value="@Model.Id" />
+        <div class="col-md-6">
+            <select name="ingredientId" class="form-select">
+                @foreach (var i in ingredients)
+                {
+                    <option value="@i.Value">@i.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input name="quantiteNecessaire" type="number" step="any" min="0.001" class="form-control" placeholder="Quantité" required />
+        </div>
+        <div class="col-md-3"><button class="btn btn-dark w-100">Ajouter à la recette</button></div>
+    </form>
+}
+
+@if (Model.Promotions.Any())
+{
+    <h5 class="mt-4">Promotions associées</h5>
+    <ul>
+        @foreach (var p in Model.Promotions)
+        {
+            <li>@p.Libelle (@p.DateDebut.ToString("dd/MM") → @p.DateFin.ToString("dd/MM"))</li>
+        }
+    </ul>
+}
+<a asp-action="Index" class="btn btn-link mt-3">← Retour aux plats</a>

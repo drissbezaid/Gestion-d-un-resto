@@ -1,0 +1,53 @@
+@model List<Commande>
+@{
+    ViewData["Title"] = "Écran cuisine";
+    var colonnes = new[] { StatutCommande.EnAttente, StatutCommande.EnPreparation, StatutCommande.Prete };
+    var retour = Url.Action("Index", "Cuisine");
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Écran cuisine</h2>
+    <a asp-action="Index" class="btn btn-outline-dark">↻ Actualiser</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var statut in colonnes)
+    {
+        <div class="col-md-4">
+            <h5><partial name="_StatutCommande" model="statut" /> (@Model.Count(c => c.Statut == statut))</h5>
+            @foreach (var c in Model.Where(c => c.Statut == statut))
+            {
+                <div class="card p-3 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>N°@c.Id</strong>
+                        <span class="small text-muted">
+                            @if (c is CommandeSurPlace sp) { <span>Table @sp.Table?.Numero</span> }
+                            else if (c is CommandeAEmporter ae) { <span>À emporter – @ae.HeureRetraitPrevue.ToString("HH:mm")</span> }
+                        </span>
+                    </div>
+                    <ul class="mb-2 ps-3">
+                        @foreach (var l in c.Lignes)
+                        {
+                            <li>
+                                <strong>@l.Quantite ×</strong> @l.Plat?.Nom
+                                @foreach (var p in l.Personnalisations)
+                                {
+                                    <span class="badge @(p.Type == TypePersonnalisation.Retrait ? "bg-warning text-dark" : "bg-info text-dark")">@p.Description</span>
+                                }
+                                @if (!string.IsNullOrEmpty(l.Commentaire)) { <div class="small fst-italic">« @l.Commentaire »</div> }
+                            </li>
+                        }
+                    </ul>
+                    @foreach (var suivant in Enum.GetValues<StatutCommande>().Where(s => s != StatutCommande.Annulee && c.PeutPasserA(s)))
+                    {
+                        <form asp-controller="Commandes" asp-action="ChangerStatut" method="post">
+                            <input type="hidden" name="id" value="@c.Id" />
+                            <input type="hidden" name="statut" value="@suivant" />
+                            <input type="hidden" name="returnUrl" value="@retour" />
+                            <button class="btn btn-sm btn-primary w-100">→ @suivant.ToLabel()</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

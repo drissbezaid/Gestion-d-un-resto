@@ -1,0 +1,33 @@
+@model Commande
+@{
+    ViewData["Title"] = "Commande enregistrée";
+    var emporter = Model as CommandeAEmporter;
+}
+<div class="card p-4">
+    <h3>✅ Merci @Model.Client?.Prenom, votre commande est enregistrée</h3>
+    <p class="fs-5">Numéro de commande : <strong>@Model.Id</strong></p>
+    @if (emporter != null)
+    {
+        <p>Retrait prévu le <strong>@emporter.HeureRetraitPrevue.ToString("dd/MM/yyyy à HH:mm")</strong>. Paiement au comptoir.</p>
+    }
+    <table class="table">
+        @foreach (var l in Model.Lignes)
+        {
+            <tr>
+                <td>@l.Quantite × @l.Plat?.Nom
+                    @foreach (var p in l.Personnalisations)
+                    {
+                        <span class="badge bg-light text-dark">@p.Description</span>
+                    }
+                    @if (!string.IsNullOrEmpty(l.Commentaire))
+                    {
+                        <div class="small text-muted">@l.Commentaire</div>
+                    }
+                </td>
+                <td class="text-end">@l.CalculerSousTotal().ToDh()</td>
+            </tr>
+        }
+        <tr class="fw-bold"><td>Total</td><td class="text-end">@Model.CalculerTotal().ToDh()</td></tr>
+    </table>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-dark">Retour à l'accueil</a>
+</div>

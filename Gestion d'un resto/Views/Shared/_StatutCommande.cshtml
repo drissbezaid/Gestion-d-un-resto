@@ -1,0 +1,13 @@
+@model StatutCommande
+@{
+    var couleur = Model switch
+    {
+        StatutCommande.EnAttente => "secondary",
+        StatutCommande.EnPreparation => "warning text-dark",
+        StatutCommande.Prete => "info text-dark",
+        StatutCommande.Servie => "success",
+        StatutCommande.Retiree => "success",
+        _ => "danger"
+    };
+}
+<span class="badge bg-@couleur">@Model.ToLabel()</span>

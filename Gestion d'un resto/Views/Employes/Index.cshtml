@@ -1,0 +1,33 @@
+@model List<Employe>
+@{
+    ViewData["Title"] = "Employés";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Employés</h2>
+    <a asp-action="Form" class="btn btn-dark">+ Nouvel employé</a>
+</div>
+<div class="card">
+    <table class="table mb-0">
+        <thead><tr><th>Nom</th><th>Rôle</th><th>Téléphone</th><th>Email</th><th>Embauche</th><th>Salaire</th><th>Login</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var e in Model)
+            {
+                <tr>
+                    <td>@e.NomComplet</td>
+                    <td><span class="badge bg-dark">@e.Role?.Libelle</span></td>
+                    <td>@e.Telephone</td>
+                    <td>@e.Email</td>
+                    <td>@e.DateEmbauche.ToString("dd/MM/yyyy")</td>
+                    <td>@e.Salaire.ToDh()</td>
+                    <td>@e.Login</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Form" asp-route-id="@e.Id" class="btn btn-sm btn-outline-dark">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer cet employé ?');">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

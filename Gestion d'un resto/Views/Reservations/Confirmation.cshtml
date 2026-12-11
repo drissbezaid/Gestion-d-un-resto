@@ -1,0 +1,12 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Demande de réservation envoyée";
+}
+<div class="card p-4 text-center">
+    <h3>✅ Demande enregistrée</h3>
+    <p class="fs-5 mb-1">Numéro de réservation : <strong>@Model.Id</strong></p>
+    <p class="mb-1">@Model.Client?.NomComplet – @Model.NbPersonnes personne(s)</p>
+    <p class="mb-3">Le @Model.DateHeure.ToString("dddd dd MMMM yyyy à HH:mm")</p>
+    <p class="text-muted small">Gardez ce numéro : il vous servira à annuler la réservation si besoin.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-dark">Retour à l'accueil</a>
+</div>

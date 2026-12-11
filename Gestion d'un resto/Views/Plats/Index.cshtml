@@ -1,0 +1,40 @@
+@model List<Plat>
+@{
+    ViewData["Title"] = "Plats du menu";
+    var maintenant = DateTime.Now;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Plats du menu</h2>
+    <a asp-action="Form" class="btn btn-dark">+ Nouveau plat</a>
+</div>
+<div class="card">
+    <table class="table mb-0">
+        <thead><tr><th>Plat</th><th>Catégorie</th><th>Prix</th><th>Prix actuel</th><th>Ingrédients</th><th>État</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Nom</td>
+                    <td>@p.Categorie?.Libelle</td>
+                    <td>@p.Prix.ToDh()</td>
+                    <td>@p.PrixApresPromotion(maintenant).ToDh()</td>
+                    <td>@p.LignesRecette.Count</td>
+                    <td>
+                        @if (!p.Actif) { <span class="badge bg-secondary">Inactif</span> }
+                        else if (p.LignesRecette.Count == 0) { <span class="badge bg-warning text-dark">Recette à définir</span> }
+                        else if (!p.EstDisponible()) { <span class="badge bg-danger">Rupture</span> }
+                        else { <span class="badge bg-success">Disponible</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-dark">Composition</a>
+                        <a asp-action="Form" asp-route-id="@p.Id" class="btn btn-sm btn-outline-dark">Modifier</a>
+                        <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce plat ?');">
+                            <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small mt-2">Un plat déjà vendu ne peut pas être supprimé : décochez « Actif » pour le retirer du menu.</p>

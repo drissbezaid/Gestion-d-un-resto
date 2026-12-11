@@ -1,0 +1,69 @@
+@model Vente
+@{
+    ViewData["Title"] = "Facture " + Model.Facture!.Numero;
+    var f = Model.Facture!;
+    var c = Model.Commande!;
+}
+<div class="no-print mb-3 d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-dark">🖨️ Imprimer</button>
+    <a asp-controller="Commandes" asp-action="Details" asp-route-id="@c.Id" class="btn btn-outline-dark">Voir la commande</a>
+</div>
+
+<div class="card p-4">
+    <div class="d-flex justify-content-between">
+        <div>
+            <h3 class="mb-0">Restaurant Les Deux B</h3>
+            <div class="text-muted small">Casablanca – Maroc</div>
+        </div>
+        <div class="text-end">
+            <h4 class="mb-0">FACTURE</h4>
+            <div>N° <strong>@f.Numero</strong></div>
+            <div class="small">Émise le @f.DateEmission.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+    </div>
+    <hr />
+    <div class="mb-3">
+        Commande n°@c.Id – @c.TypeLibelle
+        @if (c is CommandeSurPlace sp) { <span>(table @sp.Table?.Numero)</span> }
+        @if (c.Client != null) { <div>Client : @c.Client.NomComplet – @c.Client.Telephone</div> }
+        <div>Encaissé par : @Model.Employe?.NomComplet – @Model.ModePaiement.ToLabel()</div>
+    </div>
+
+    <table class="table">
+        <thead><tr><th>Désignation</th><th class="text-center">Qté</th><th class="text-end">Prix unit.</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+            @foreach (var l in c.Lignes)
+            {
+                <tr>
+                    <td>
+                        @l.Plat?.Nom
+                        @if (l.Promotion != null) { <span class="small text-danger">(@l.Promotion.Libelle)</span> }
+                        @foreach (var p in l.Personnalisations.Where(p => p.SupplementPrix > 0))
+                        {
+                            <div class="small text-muted">@p.Description : +@p.SupplementPrix.ToDh()</div>
+                        }
+                    </td>
+                    <td class="text-center">@l.Quantite</td>
+                    <td class="text-end">@l.PrixUnitaire.ToDh()</td>
+                    <td class="text-end">@l.CalculerSousTotal().ToDh()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="row justify-content-end">
+        <div class="col-md-5">
+            <table class="table table-sm">
+                <tr><td>Montant brut</td><td class="text-end">@Model.MontantBrut.ToDh()</td></tr>
+                @if (Model.RemiseExceptionnelle > 0)
+                {
+                    <tr><td>Remise</td><td class="text-end">- @Model.RemiseExceptionnelle.ToDh()</td></tr>
+                }
+                <tr><td>Total HT</td><td class="text-end">@f.MontantHT.ToDh()</td></tr>
+                <tr><td>TVA (@f.TauxTVA.ToString("0.##") %)</td><td class="text-end">@f.MontantTVA.ToDh()</td></tr>
+                <tr class="fw-bold fs-5"><td>Total TTC</td><td class="text-end">@f.CalculerTTC().ToDh()</td></tr>
+            </table>
+        </div>
+    </div>
+    <p class="text-center text-muted small mb-0">Merci de votre visite !</p>
+</div>

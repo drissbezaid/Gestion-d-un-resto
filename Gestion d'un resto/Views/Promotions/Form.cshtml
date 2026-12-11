@@ -1,0 +1,43 @@
+@model Promotion
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouvelle promotion" : "Modifier la promotion";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:700px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="Libelle" class="form-label"></label>
+        <input asp-for="Libelle" class="form-control" placeholder="Ex. : Happy hour -20 %" />
+        <span asp-validation-for="Libelle" class="text-danger"></span>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="Type" class="form-label"></label>
+            <select asp-for="Type" asp-items="Html.GetEnumSelectList<TypePromotion>()" class="form-select"></select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Valeur" class="form-label"></label>
+            <input asp-for="Valeur" type="number" step="0.01" min="0.01" class="form-control" />
+            <span asp-validation-for="Valeur" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DateDebut" class="form-label"></label>
+            <input asp-for="DateDebut" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="DateFin" class="form-label"></label>
+            <input asp-for="DateFin" class="form-control" />
+            <span asp-validation-for="DateFin" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Plats concernés (Ctrl + clic pour en choisir plusieurs)</label>
+        <select name="platIds" asp-items="ViewBag.Plats" multiple class="form-select" size="8"></select>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

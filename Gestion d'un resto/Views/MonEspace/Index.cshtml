@@ -1,0 +1,61 @@
+@model MonEspaceViewModel
+@{
+    ViewData["Title"] = "Mon espace";
+    var retour = Url.Action("Index", "MonEspace");
+}
+<h2>@Model.Employe.NomComplet <span class="badge bg-dark fs-6">@Model.Employe.Role?.Libelle</span></h2>
+
+<div class="row g-3 mt-1">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>🗓️ Mon planning (14 prochains jours)</h5>
+            @if (Model.Planning.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucun créneau planifié.</p>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    @foreach (var c in Model.Planning)
+                    {
+                        <tr>
+                            <td>@c.Date.ToString("dddd dd/MM")</td>
+                            <td>@c.HeureDebut.ToString(@"hh\:mm") – @c.HeureFin.ToString(@"hh\:mm")</td>
+                            <td class="text-end">@c.DureeEnHeures().ToString("0.#") h</td>
+                        </tr>
+                    }
+                </table>
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>📋 Mes tâches</h5>
+            @if (Model.Taches.Count == 0)
+            {
+                <p class="text-muted mb-0">Aucune tâche.</p>
+            }
+            @foreach (var t in Model.Taches)
+            {
+                <div class="border-bottom py-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>@t.Libelle</strong>
+                        <span class="small text-muted">avant le @t.DateEcheance.ToString("dd/MM HH:mm")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(t.Description)) { <div class="small">@t.Description</div> }
+                    <form asp-controller="Taches" asp-action="ChangerStatut" method="post" class="d-flex gap-1 mt-1" style="max-width:260px">
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <input type="hidden" name="returnUrl" value="@retour" />
+                        <select name="statut" class="form-select form-select-sm">
+                            @foreach (var s in Enum.GetValues<StatutTache>())
+                            {
+                                <option value="@s" selected="@(s == t.Statut)">@s.ToLabel()</option>
+                            }
+                        </select>
+                        <button class="btn btn-sm btn-outline-dark">OK</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

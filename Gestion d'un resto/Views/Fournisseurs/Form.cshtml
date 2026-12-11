@@ -1,0 +1,28 @@
+@model Fournisseur
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nouveau fournisseur" : "Modifier le fournisseur";
+}
+<h2>@ViewData["Title"]</h2>
+<form asp-action="Form" method="post" class="card p-4" style="max-width:600px">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="RaisonSociale" class="form-label"></label>
+        <input asp-for="RaisonSociale" class="form-control" />
+        <span asp-validation-for="RaisonSociale" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telephone" class="form-label"></label>
+        <input asp-for="Telephone" class="form-control" />
+        <span asp-validation-for="Telephone" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div>
+        <button type="submit" class="btn btn-dark">Enregistrer</button>
+        <a asp-action="Index" class="btn btn-link">Annuler</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -7,4 +7,13 @@
     <RootNamespace>Gestion_d_un_resto</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Entity Framework Core + SQL Server (dernière version 10.0.x) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>

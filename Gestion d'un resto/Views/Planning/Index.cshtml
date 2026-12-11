@@ -1,0 +1,55 @@
+@model PlanningViewModel
+@{
+    ViewData["Title"] = "Planning";
+    var precedente = Model.DebutSemaine.AddDays(-7).ToString("yyyy-MM-dd");
+    var suivante = Model.DebutSemaine.AddDays(7).ToString("yyyy-MM-dd");
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2>Planning – semaine du @Model.DebutSemaine.ToString("dd/MM/yyyy")</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" asp-route-semaine="@precedente" class="btn btn-outline-dark">← Précédente</a>
+        <a asp-action="Index" class="btn btn-outline-dark">Cette semaine</a>
+        <a asp-action="Index" asp-route-semaine="@suivante" class="btn btn-outline-dark">Suivante →</a>
+        <a asp-action="Create" class="btn btn-dark">+ Créneau</a>
+    </div>
+</div>
+
+<div class="card table-responsive">
+    <table class="table table-bordered mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Employé</th>
+                @foreach (var jour in Model.Jours)
+                {
+                    <th class="text-center">@jour.ToString("ddd dd/MM")</th>
+                }
+                <th class="text-center">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model.Employes)
+            {
+                var creneauxEmploye = Model.Creneaux.Where(c => c.EmployeId == e.Id).ToList();
+                <tr>
+                    <td>@e.NomComplet<br /><small class="text-muted">@e.Role?.Libelle</small></td>
+                    @foreach (var jour in Model.Jours)
+                    {
+                        <td class="small">
+                            @foreach (var c in creneauxEmploye.Where(c => c.Date.Date == jour.Date))
+                            {
+                                <div class="d-flex justify-content-between align-items-center bg-light rounded px-1 mb-1">
+                                    <span>@c.HeureDebut.ToString(@"hh\:mm")–@c.HeureFin.ToString(@"hh\:mm")</span>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Supprimer ce créneau ?');">
+                                        <button class="btn btn-link btn-sm p-0 text-danger">✕</button>
+                                    </form>
+                                </div>
+                            }
+                            <a asp-action="Create" asp-route-employeId="@e.Id" asp-route-date="@jour.ToString("yyyy-MM-dd")" class="text-decoration-none">+</a>
+                        </td>
+                    }
+                    <td class="text-center fw-bold">@creneauxEmploye.Sum(c => c.DureeEnHeures()).ToString("0.#") h</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,62 @@
+@model EncaissementViewModel
+@{
+    ViewData["Title"] = "Encaisser";
+    var c = Model.Commande;
+}
+<h2>Encaisser la commande n°@c.Id</h2>
+<p class="text-muted">
+    @c.TypeLibelle
+    @if (c is CommandeSurPlace sp) { <span>– Table @sp.Table?.Numero</span> }
+    @if (c.Client != null) { <span>– @c.Client.NomComplet</span> }
+</p>
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card">
+            <table class="table mb-0">
+                <thead><tr><th>Plat</th><th>Qté</th><th>Prix unit.</th><th class="text-end">Sous-total</th></tr></thead>
+                <tbody>
+                    @foreach (var l in c.Lignes)
+                    {
+                        <tr>
+                            <td>
+                                @l.Plat?.Nom
+                                @if (l.Promotion != null) { <span class="badge bg-danger">@l.Promotion.Libelle</span> }
+                                @foreach (var p in l.Personnalisations)
+                                {
+                                    <div class="small text-muted">@p.Description @(p.SupplementPrix > 0 ? "(+" + p.SupplementPrix.ToDh() + ")" : "")</div>
+                                }
+                            </td>
+                            <td>@l.Quantite</td>
+                            <td>@l.PrixUnitaire.ToDh()</td>
+                            <td class="text-end">@l.CalculerSousTotal().ToDh()</td>
+                        </tr>
+                    }
+                    <tr class="fw-bold"><td colspan="3">Montant brut</td><td class="text-end">@c.CalculerTotal().ToDh()</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <form asp-action="Encaisser" method="post" class="card p-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="CommandeId" />
+            <div class="mb-3">
+                <label asp-for="ModePaiement" class="form-label"></label>
+                <select asp-for="ModePaiement" asp-items="Html.GetEnumSelectList<ModePaiement>()" class="form-select"></select>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RemiseExceptionnelle" class="form-label"></label>
+                <input asp-for="RemiseExceptionnelle" type="number" step="0.01" min="0" class="form-control" />
+                <span asp-validation-for="RemiseExceptionnelle" class="text-danger"></span>
+                <div class="form-text">Geste commercial éventuel (les promotions sont déjà appliquées sur les lignes).</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TauxTVA" class="form-label"></label>
+                <input asp-for="TauxTVA" type="number" step="0.01" min="0" max="100" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-success">Valider le paiement et générer la facture</button>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
