@@ -47,7 +47,17 @@ using (var scope = app.Services.CreateScope())
     if (db.Database.GetMigrations().Any())
         db.Database.Migrate();
     else
+    {
         db.Database.EnsureCreated();
+
+        // EnsureCreated ne modifie pas une base existante : on ajoute ici les colonnes
+        // apparues après sa création (sinon « Invalid column name »).
+        db.Database.ExecuteSqlRaw(@"
+            IF COL_LENGTH('Ingredients', 'PrixSupplement') IS NULL
+                ALTER TABLE Ingredients ADD PrixSupplement decimal(10,2) NULL;
+            IF COL_LENGTH('Ingredients', 'QuantiteSupplement') IS NULL
+                ALTER TABLE Ingredients ADD QuantiteSupplement decimal(12,3) NULL;");
+    }
     await DbSeeder.SeedAsync(db, hasher);
 }
 
