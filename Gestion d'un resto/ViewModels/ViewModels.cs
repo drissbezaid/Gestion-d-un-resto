@@ -17,6 +17,16 @@ public class LoginViewModel
     public string? ReturnUrl { get; set; }
 }
 
+public class VerificationCodeViewModel
+{
+    [Required(ErrorMessage = "Saisissez le code reçu par email."),
+     RegularExpression(@"^\s*\d{6}\s*$", ErrorMessage = "Le code contient 6 chiffres."),
+     Display(Name = "Code de vérification")]
+    public string Code { get; set; } = string.Empty;
+
+    [ValidateNever] public string EmailMasque { get; set; } = string.Empty;
+}
+
 // ======================= Tableau de bord =======================
 public class DashboardViewModel
 {
@@ -209,7 +219,8 @@ public class EmployeFormViewModel
     [Required(ErrorMessage = "Le téléphone est obligatoire."), Phone, StringLength(20), Display(Name = "Téléphone")]
     public string Telephone { get; set; } = string.Empty;
 
-    [EmailAddress, StringLength(100)]
+    /// <summary>Obligatoire : le code de connexion y est envoyé.</summary>
+    [Required(ErrorMessage = "L'email est obligatoire : le code de connexion y est envoyé."), EmailAddress, StringLength(100)]
     public string? Email { get; set; }
 
     [DataType(DataType.Date), Display(Name = "Date d'embauche")]

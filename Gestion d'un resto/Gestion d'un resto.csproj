@@ -8,6 +8,8 @@
     <!-- Nom d'assembly sans apostrophe : sinon Add-Migration échoue
          ("Could not load assembly 'Gestion d'un resto'"). -->
     <AssemblyName>GestionDunResto</AssemblyName>
+    <!-- Secrets utilisateur (mot de passe Gmail) : hors du dépôt GitHub -->
+    <UserSecretsId>bebd9539-c50f-4952-b380-96d144cab21a</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
