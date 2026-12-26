@@ -1,53 +1,98 @@
 @model List<Categorie>
 @{
-    ViewData["Title"] = "Menu";
+    ViewData["Title"] = "La carte";
     var maintenant = DateTime.Now;
+    var categories = Model.Where(c => c.Plats.Any()).ToList();
 }
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Notre menu</h2>
-    <a asp-controller="Commandes" asp-action="Emporter" class="btn btn-dark">Commander à emporter</a>
+<div class="page-head">
+    <div>
+        <h1>La carte</h1>
+        <p class="text-muted mb-0">Cuisine faite maison chaque jour. Les plats grisés sont momentanément indisponibles.</p>
+    </div>
+    <a asp-controller="Commandes" asp-action="Emporter" class="btn btn-dark"><i data-lucide="shopping-bag"></i>Commander à emporter</a>
 </div>
 
-@foreach (var categorie in Model.Where(c => c.Plats.Any()))
-{
-    <h4 class="mt-4 border-bottom pb-1">@categorie.Libelle</h4>
-    <div class="row g-3">
-        @foreach (var plat in categorie.Plats.OrderBy(p => p.Nom))
+<div class="menu-barre">
+    <div class="chips" role="group" aria-label="Catégories">
+        <button type="button" class="chip active" data-filtre="">Tout</button>
+        @foreach (var c in categories)
         {
-            var promo = plat.MeilleurePromotion(maintenant);
-            var disponible = plat.EstDisponible();
-            <div class="col-md-6">
-                <div class="card p-3 h-100 @(disponible ? "" : "opacity-50")">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="mb-1">@plat.Nom</h5>
-                        <div class="text-end">
-                            @if (promo != null)
-                            {
-                                <del class="text-muted small">@plat.Prix.ToDh()</del>
-                                <div class="fw-bold text-danger">@plat.PrixApresPromotion(maintenant).ToDh()</div>
-                            }
-                            else
-                            {
-                                <div class="fw-bold">@plat.Prix.ToDh()</div>
-                            }
-                        </div>
-                    </div>
-                    @if (!string.IsNullOrEmpty(plat.Description))
-                    {
-                        <p class="text-muted mb-1">@plat.Description</p>
-                    }
-                    <div>
-                        @if (promo != null)
-                        {
-                            <span class="badge bg-danger">@promo.Libelle</span>
-                        }
-                        @if (!disponible)
-                        {
-                            <span class="badge bg-secondary">Indisponible</span>
-                        }
-                    </div>
-                </div>
-            </div>
+            <button type="button" class="chip" data-filtre="@c.Id">@c.Libelle</button>
         }
     </div>
+    <label class="menu-recherche">
+        <i data-lucide="search"></i>
+        <input type="search" id="recherche" class="form-control" placeholder="Rechercher un plat…" aria-label="Rechercher un plat" />
+    </label>
+</div>
+
+@foreach (var categorie in categories)
+{
+    <section class="bloc-categorie" data-categorie="@categorie.Id">
+        <div class="categorie-titre">
+            <h2>@categorie.Libelle</h2>
+            <span class="compte">@categorie.Plats.Count plat(s)</span>
+        </div>
+        <div class="plats-grille">
+            @foreach (var plat in categorie.Plats.OrderBy(p => p.Nom))
+            {
+                var promo = plat.MeilleurePromotion(maintenant);
+                var disponible = plat.EstDisponible();
+                <article class="plat-card @(disponible ? "" : "indisponible")" data-texte="@($"{plat.Nom} {plat.Description}".ToLowerInvariant())">
+                    <div class="plat-photo">
+                        <img src="@plat.ImageAffichee" alt="@plat.Nom" loading="lazy" />
+                        @if (promo != null) { <span class="badge bg-dark">@promo.Libelle</span> }
+                        else if (!disponible) { <span class="badge bg-secondary">Indisponible</span> }
+                    </div>
+                    <div class="plat-body">
+                        <h3 class="plat-nom">@plat.Nom</h3>
+                        <p class="plat-desc">@plat.Description</p>
+                        <div class="plat-pied">
+                            <span class="plat-prix">
+                                @if (promo != null) { <del>@plat.Prix.ToString("0")</del> }
+                                @plat.PrixApresPromotion(maintenant).ToDh()
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+<p id="aucun-resultat" class="empty" hidden>Aucun plat ne correspond à votre recherche.</p>
+
+@section Scripts {
+    <script>
+        {
+            const chips = document.querySelectorAll('.chip');
+            const blocs = document.querySelectorAll('.bloc-categorie');
+            const recherche = document.getElementById('recherche');
+            const aucun = document.getElementById('aucun-resultat');
+            let filtre = '';
+
+            const appliquer = () => {
+                const texte = recherche.value.trim().toLowerCase();
+                let total = 0;
+                blocs.forEach(bloc => {
+                    let visibles = 0;
+                    bloc.querySelectorAll('.plat-card').forEach(carte => {
+                        const ok = !texte || carte.dataset.texte.includes(texte);
+                        carte.hidden = !ok;
+                        if (ok) visibles++;
+                    });
+                    const montrer = (!filtre || bloc.dataset.categorie === filtre) && visibles > 0;
+                    bloc.hidden = !montrer;
+                    if (montrer) total += visibles;
+                });
+                aucun.hidden = total > 0;
+            };
+
+            chips.forEach(c => c.addEventListener('click', () => {
+                chips.forEach(x => x.classList.toggle('active', x === c));
+                filtre = c.dataset.filtre;
+                appliquer();
+            }));
+            recherche.addEventListener('input', appliquer);
+        }
+    </script>
 }

@@ -3,132 +3,152 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Les Deux B</title>
+    <title>@ViewData["Title"] · Les Deux B</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
-    @{
-        var connecte = User.Identity?.IsAuthenticated == true;
-        var gerant = User.IsInRole(Roles.Gerant);
-        var serveur = User.IsInRole(Roles.Serveur);
-        var cuisinier = User.IsInRole(Roles.Cuisinier);
-        var caissier = User.IsInRole(Roles.Caissier);
-        var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
-        var act = ViewContext.RouteData.Values["action"]?.ToString();
-        string Actif(string c, string? a = null) =>
-            string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase)
-            && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+@{
+    var connecte = User.Identity?.IsAuthenticated == true;
+    var pleineLargeur = ViewData["PleineLargeur"] as bool? == true;
+    var (ctrl, act) = Navigation.PageCourante(ViewContext.RouteData);
+    string Actif(string c, string? a = null) =>
+        string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || string.Equals(act, a, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+}
+<body class="@(connecte ? "espace-employe" : "espace-public")">
+
+@if (!connecte)
+{
+    @* ===================== Site public ===================== *@
+    <header class="site-header no-print @(pleineLargeur ? "sur-photo" : "")">
+        <div class="site-header-inner">
+            <a class="logo" asp-controller="Home" asp-action="Index">Les Deux B</a>
+            <button class="btn-icon d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuPublic" aria-label="Menu">
+                <i data-lucide="menu"></i>
+            </button>
+            <nav class="collapse d-lg-flex site-nav" id="menuPublic">
+                <a class="@Actif("Menu")" asp-controller="Menu" asp-action="Index">La carte</a>
+                <a class="@Actif("Reservations", "Create")" asp-controller="Reservations" asp-action="Create">Réserver</a>
+                <a class="@Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter">À emporter</a>
+                <a class="@Actif("Fidelite")" asp-controller="Fidelite" asp-action="Index">Fidélité</a>
+                <a class="btn btn-gold btn-sm ms-lg-2" asp-controller="Account" asp-action="Login"><i data-lucide="lock"></i>Espace employé</a>
+            </nav>
+        </div>
+    </header>
+
+    @if (pleineLargeur)
+    {
+        <partial name="_Messages" />
+        @RenderBody()
+    }
+    else
+    {
+        <main class="content">
+            <partial name="_Messages" />
+            @RenderBody()
+        </main>
     }
 
-    <!-- Barre du haut (mobile uniquement) -->
+    <footer class="site-footer no-print">
+        <div class="site-footer-inner">
+            <div>
+                <div class="logo">Les Deux B</div>
+                <p class="mb-0">Cuisine marocaine et bistrot, sur place ou à emporter.</p>
+            </div>
+            <div class="site-footer-links">
+                <a asp-controller="Menu" asp-action="Index">La carte</a>
+                <a asp-controller="Reservations" asp-action="Create">Réserver</a>
+                <a asp-controller="Reservations" asp-action="Annuler">Annuler une réservation</a>
+                <a asp-controller="Home" asp-action="Credits">Crédits photos</a>
+            </div>
+        </div>
+        <div class="site-footer-bas">&copy; @DateTime.Now.Year Restaurant Les Deux B</div>
+    </footer>
+}
+else
+{
+    @* ===================== Espace employé ===================== *@
+    var rubriqueCourante = Navigation.RubriqueCourante(ViewContext.RouteData);
+    var peutPrendreCommande = User.IsInRole(Roles.Gerant) || User.IsInRole(Roles.Serveur);
+    var nom = User.Identity!.Name ?? "";
+
     <header class="topbar d-lg-none no-print">
-        <a class="brand" asp-controller="Home" asp-action="Index">Les Deux B</a>
+        <a class="logo" asp-controller="Home" asp-action="Index">Les Deux B</a>
         <button class="btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Menu">
             <i data-lucide="menu"></i>
         </button>
     </header>
 
-    <!-- Barre latérale -->
     <aside class="sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="sidebar">
         <div class="sidebar-inner">
-            <a class="brand d-none d-lg-block" asp-controller="Home" asp-action="Index">Les Deux B</a>
+            <a class="logo d-none d-lg-block" asp-controller="Home" asp-action="Index">Les Deux B</a>
+
+            @if (peutPrendreCommande)
+            {
+                <div class="nouvelle-commande">
+                    <a class="btn btn-gold w-100" asp-controller="Commandes" asp-action="CreerSurPlace"><i data-lucide="plus"></i>Commande sur place</a>
+                    <a class="lien-discret" asp-controller="Commandes" asp-action="Emporter">ou à emporter</a>
+                </div>
+            }
 
             <nav class="side-nav">
-                <a class="side-link @Actif("Home")" asp-controller="Home" asp-action="Index"><i data-lucide="house"></i><span>Accueil</span></a>
-                <a class="side-link @Actif("Menu")" asp-controller="Menu" asp-action="Index"><i data-lucide="utensils"></i><span>Menu</span></a>
-
-                @if (!connecte)
+                @foreach (var rubrique in Navigation.Rubriques)
                 {
-                    <a class="side-link @Actif("Reservations", "Create")" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i><span>Réserver une table</span></a>
-                    <a class="side-link @Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i><span>Commander à emporter</span></a>
-                    <a class="side-link @Actif("Reservations", "Annuler")" asp-controller="Reservations" asp-action="Annuler"><i data-lucide="calendar-x"></i><span>Annuler une réservation</span></a>
-                    <a class="side-link @Actif("Fidelite")" asp-controller="Fidelite" asp-action="Index"><i data-lucide="stamp"></i><span>Ma carte de fidélité</span></a>
-                }
-                else
-                {
-                    <div class="side-title">Service</div>
-                    @if (gerant || serveur)
-                    {
-                        <a class="side-link @Actif("Commandes", "CreerSurPlace")" asp-controller="Commandes" asp-action="CreerSurPlace"><i data-lucide="square-plus"></i><span>Commande sur place</span></a>
-                        <a class="side-link @Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i><span>Commande à emporter</span></a>
-                    }
-                    <a class="side-link @(Actif("Commandes", "Index") + Actif("Commandes", "Details"))" asp-controller="Commandes" asp-action="Index"><i data-lucide="receipt"></i><span>Commandes</span></a>
-                    @if (gerant || serveur || cuisinier)
-                    {
-                        <a class="side-link @Actif("Cuisine")" asp-controller="Cuisine" asp-action="Index"><i data-lucide="chef-hat"></i><span>Cuisine</span></a>
-                    }
-                    @if (gerant || serveur)
-                    {
-                        <a class="side-link @(Actif("Reservations", "Index") + Actif("Reservations", "Confirmer"))" asp-controller="Reservations" asp-action="Index"><i data-lucide="calendar-days"></i><span>Réservations</span></a>
-                        <a class="side-link @Actif("Tables")" asp-controller="Tables" asp-action="Index"><i data-lucide="layout-grid"></i><span>Tables</span></a>
-                        <a class="side-link @Actif("Clients")" asp-controller="Clients" asp-action="Index"><i data-lucide="contact"></i><span>Clients</span></a>
-                    }
-                    @if (gerant || caissier)
-                    {
-                        <a class="side-link @(Actif("Ventes", "Caisse") + Actif("Ventes", "Encaisser") + Actif("Ventes", "Facture"))" asp-controller="Ventes" asp-action="Caisse"><i data-lucide="wallet"></i><span>Caisse</span></a>
-                    }
-
-                    @if (gerant || cuisinier)
-                    {
-                        <div class="side-title">Stock</div>
-                        <a class="side-link @Actif("Ingredients")" asp-controller="Ingredients" asp-action="Index"><i data-lucide="package"></i><span>Ingrédients</span></a>
-                        @if (gerant)
-                        {
-                            <a class="side-link @Actif("Plats")" asp-controller="Plats" asp-action="Index"><i data-lucide="utensils-crossed"></i><span>Plats</span></a>
-                            <a class="side-link @Actif("Categories")" asp-controller="Categories" asp-action="Index"><i data-lucide="layers"></i><span>Catégories</span></a>
-                            <a class="side-link @Actif("Approvisionnements")" asp-controller="Approvisionnements" asp-action="Index"><i data-lucide="truck"></i><span>Approvisionnements</span></a>
-                            <a class="side-link @Actif("Fournisseurs")" asp-controller="Fournisseurs" asp-action="Index"><i data-lucide="store"></i><span>Fournisseurs</span></a>
-                        }
-                    }
-
-                    @if (gerant)
-                    {
-                        <div class="side-title">Gestion</div>
-                        <a class="side-link @(Actif("Ventes", "Index"))" asp-controller="Ventes" asp-action="Index"><i data-lucide="trending-up"></i><span>Ventes</span></a>
-                        <a class="side-link @Actif("Promotions")" asp-controller="Promotions" asp-action="Index"><i data-lucide="tag"></i><span>Promotions</span></a>
-                        <a class="side-link @Actif("Coupons")" asp-controller="Coupons" asp-action="Index"><i data-lucide="ticket-percent"></i><span>Coupons</span></a>
-                        <a class="side-link @Actif("Employes")" asp-controller="Employes" asp-action="Index"><i data-lucide="users"></i><span>Employés</span></a>
-                        <a class="side-link @Actif("Roles")" asp-controller="Roles" asp-action="Index"><i data-lucide="shield-check"></i><span>Rôles</span></a>
-                        <a class="side-link @Actif("Planning")" asp-controller="Planning" asp-action="Index"><i data-lucide="calendar-clock"></i><span>Planning</span></a>
-                        <a class="side-link @Actif("Taches")" asp-controller="Taches" asp-action="Index"><i data-lucide="list-checks"></i><span>Tâches</span></a>
-                    }
+                    var pages = rubrique.PagesVisibles(User);
+                    if (pages.Length == 0) { continue; }
+                    var estCourante = rubrique == rubriqueCourante;
+                    <a class="side-link @(estCourante ? "active" : "")" asp-controller="@pages[0].Controleur" asp-action="@pages[0].Action">
+                        <i data-lucide="@rubrique.Icone"></i><span>@rubrique.Libelle</span>
+                    </a>
                 }
             </nav>
 
             <div class="side-footer">
-                @if (connecte)
-                {
-                    <a class="side-link @Actif("MonEspace")" asp-controller="MonEspace" asp-action="Index">
-                        <i data-lucide="circle-user"></i><span class="text-truncate">@User.Identity!.Name</span>
-                    </a>
-                    <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button type="submit" class="side-link w-100"><i data-lucide="log-out"></i><span>Déconnexion</span></button>
-                    </form>
-                }
-                else
-                {
-                    <a class="side-link @Actif("Account")" asp-controller="Account" asp-action="Login"><i data-lucide="log-in"></i><span>Espace employé</span></a>
-                }
+                <div class="side-user">
+                    <span class="avatar">@(nom.Length > 0 ? nom.Substring(0, 1).ToUpperInvariant() : "?")</span>
+                    <div class="side-user-texte">
+                        <div class="side-user-name text-truncate">@nom</div>
+                        <div class="side-user-role">@(User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value)</div>
+                    </div>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="side-link w-100"><i data-lucide="log-out"></i><span>Déconnexion</span></button>
+                </form>
             </div>
         </div>
     </aside>
 
     <main class="main">
         <div class="content">
+            @if (rubriqueCourante != null)
+            {
+                var onglets = rubriqueCourante.PagesVisibles(User);
+                if (onglets.Length > 1)
+                {
+                    <nav class="onglets no-print" aria-label="@rubriqueCourante.Libelle">
+                        @foreach (var onglet in onglets)
+                        {
+                            <a class="onglet @(onglet.EstActive(ctrl, act) ? "active" : "")" asp-controller="@onglet.Controleur" asp-action="@onglet.Action">
+                                <i data-lucide="@onglet.Icone"></i>@onglet.Libelle
+                            </a>
+                        }
+                    </nav>
+                }
+            }
             <partial name="_Messages" />
             @RenderBody()
         </div>
-        <footer class="footer no-print">&copy; @DateTime.Now.Year Restaurant Les Deux B</footer>
     </main>
+}
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script>
-        if (window.lucide) { lucide.createIcons({ attrs: { 'stroke-width': 1.75 } }); }
+        if (window.lucide) { lucide.createIcons({ attrs: { 'stroke-width': 1.6 } }); }
     </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

@@ -2,39 +2,81 @@
 @{
     ViewData["Title"] = Model.Id == 0 ? "Nouveau plat" : "Modifier le plat";
 }
-<h2>@ViewData["Title"]</h2>
-<form asp-action="Form" method="post" class="card p-4" style="max-width:650px">
-    <input type="hidden" asp-for="Id" />
-    <div class="mb-3">
-        <label asp-for="Nom" class="form-label"></label>
-        <input asp-for="Nom" class="form-control" />
-        <span asp-validation-for="Nom" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
-        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
-    </div>
-    <div class="row g-3 mb-3">
-        <div class="col-md-6">
-            <label asp-for="Prix" class="form-label"></label>
-            <input asp-for="Prix" type="number" step="0.01" min="0.01" class="form-control" />
-            <span asp-validation-for="Prix" class="text-danger"></span>
-        </div>
-        <div class="col-md-6">
-            <label asp-for="CategorieId" class="form-label"></label>
-            <select asp-for="CategorieId" asp-items="ViewBag.Categories" class="form-select">
-                <option value="">-- Choisir --</option>
-            </select>
-            <span asp-validation-for="CategorieId" class="text-danger"></span>
-        </div>
-    </div>
-    <div class="form-check mb-3">
-        <input asp-for="Actif" class="form-check-input" />
-        <label asp-for="Actif" class="form-check-label"></label>
-    </div>
+<div class="page-head">
     <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Nom, prix, catégorie et photo du plat. La recette se règle ensuite dans « Composition ».</p>
+    </div>
+</div>
+
+<form asp-action="Form" method="post" enctype="multipart/form-data" class="row g-4">
+    <input type="hidden" asp-for="Id" />
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <div class="mb-3">
+                <label asp-for="Nom" class="form-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Prix" class="form-label"></label>
+                    <input asp-for="Prix" type="number" step="0.01" min="0.01" class="form-control" />
+                    <span asp-validation-for="Prix" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategorieId" class="form-label"></label>
+                    <select asp-for="CategorieId" asp-items="ViewBag.Categories" class="form-select">
+                        <option value="">-- Choisir --</option>
+                    </select>
+                    <span asp-validation-for="CategorieId" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-check mb-1">
+                <input asp-for="Actif" class="form-check-input" />
+                <label asp-for="Actif" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <div class="photo-apercu mb-3"><img id="apercu" src="@Model.ImageAffichee" alt="Aperçu de la photo" /></div>
+            <div class="mb-3">
+                <label class="form-label" for="photo">Envoyer une photo</label>
+                <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <div class="form-text">JPG, PNG ou WEBP, 5 Mo maximum.</div>
+            </div>
+            <div>
+                <label asp-for="ImageUrl" class="form-label">ou adresse web d'une photo</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://…" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
         <button type="submit" class="btn btn-dark">Enregistrer</button>
         <a asp-action="Index" class="btn btn-link">Annuler</a>
     </div>
 </form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        {
+            const apercu = document.getElementById('apercu');
+            document.getElementById('photo').addEventListener('change', e => {
+                const fichier = e.target.files[0];
+                if (fichier) apercu.src = URL.createObjectURL(fichier);
+            });
+            document.getElementById('ImageUrl').addEventListener('change', e => {
+                if (e.target.value) apercu.src = e.target.value;
+            });
+        }
+    </script>
+}

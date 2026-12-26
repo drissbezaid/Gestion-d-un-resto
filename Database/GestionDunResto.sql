@@ -135,6 +135,7 @@ CREATE TABLE Plats (
     Description  nvarchar(500) NULL,
     Prix         decimal(10,2) NOT NULL,
     Actif        bit           NOT NULL,
+    ImageUrl     nvarchar(500) NULL,          -- photo du plat (adresse web ou /uploads/plats/...)
     CategorieId  int           NOT NULL,
     CONSTRAINT FK_Plats_Categories_CategorieId FOREIGN KEY (CategorieId) REFERENCES Categories (Id)
 );
@@ -357,6 +358,9 @@ INSERT INTO LignesRecette (PlatId, IngredientId, QuantiteNecessaire) VALUES
 
 INSERT INTO Coupons (Code, Type, Valeur, DateCreation, DateExpiration, Origine, ClientId) VALUES
  (N'BIENVENUE', 0, 10, SYSDATETIME(), DATEADD(year, 1, CAST(SYSDATETIME() AS date)), 0, NULL);
+
+-- Le reste de la carte (17 plats avec photo et recette) est ajouté automatiquement
+-- par l'application à son premier lancement (Data/DbSeeder.cs).
 
 INSERT INTO Fournisseurs (RaisonSociale, Telephone, Email) VALUES
  (N'Marché de gros Casablanca', N'0522000000', NULL);

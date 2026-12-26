@@ -1,31 +1,33 @@
 @model LoginViewModel
 @{
-    ViewData["Title"] = "Connexion";
+    ViewData["Title"] = "Espace employé";
+    var photo = Plat.PhotoCommons("Moroccan tea glasses.jpg", 1200);
 }
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card p-4">
-            <div class="text-center mb-3">
-                <span class="hero-icon"><i data-lucide="lock"></i></span>
-                <h3 class="mb-1">Espace employé</h3>
-                <p class="text-muted small mb-0">Connectez-vous avec vos identifiants.</p>
-            </div>
-            <form asp-action="Login" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                <input type="hidden" asp-for="ReturnUrl" />
-                <div class="mb-3">
-                    <label asp-for="Login" class="form-label"></label>
-                    <input asp-for="Login" class="form-control" autocomplete="username" autofocus />
-                    <span asp-validation-for="Login" class="text-danger"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="MotDePasse" class="form-label"></label>
-                    <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
-                    <span asp-validation-for="MotDePasse" class="text-danger"></span>
-                </div>
-                <button type="submit" class="btn btn-dark w-100">Se connecter</button>
-            </form>
+<div class="login-split">
+    <div class="login-photo" style="background-image:url('@photo')">
+        <div class="citation">Le service commence bien avant le premier client.</div>
+    </div>
+    <div class="login-form">
+        <div class="mb-4">
+            <span class="hero-icon"><i data-lucide="lock"></i></span>
+            <h1 class="mb-1">Espace employé</h1>
+            <p class="text-muted mb-0">Connectez-vous avec vos identifiants.</p>
         </div>
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="mb-3">
+                <label asp-for="Login" class="form-label"></label>
+                <input asp-for="Login" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Login" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="MotDePasse" class="form-label"></label>
+                <input asp-for="MotDePasse" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="MotDePasse" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-dark btn-lg w-100">Se connecter</button>
+        </form>
     </div>
 </div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

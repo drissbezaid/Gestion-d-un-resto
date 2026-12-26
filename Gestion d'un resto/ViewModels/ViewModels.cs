@@ -131,6 +131,9 @@ public class LignePanierViewModel
     [ValidateNever] public decimal PrixPromo { get; set; }
     [ValidateNever] public List<SelectListItem> IngredientsRecette { get; set; } = new();
     [ValidateNever] public List<SelectListItem> Supplements { get; set; } = new();
+    [ValidateNever] public Dictionary<string, decimal> PrixSupplements { get; set; } = new();
+    [ValidateNever] public string? Description { get; set; }
+    [ValidateNever] public string Image { get; set; } = Plat.ImageParDefaut;
 }
 
 public class PersonnalisationFormViewModel

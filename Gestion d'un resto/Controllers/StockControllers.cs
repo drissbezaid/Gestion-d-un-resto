@@ -54,7 +54,10 @@ public class CategoriesController : BaseController
 [Authorize(Roles = Roles.Gerant)]
 public class PlatsController : BaseController
 {
-    public PlatsController(RestaurantContext db) : base(db) { }
+    private static readonly string[] ExtensionsPhoto = { ".jpg", ".jpeg", ".png", ".webp" };
+    private readonly IWebHostEnvironment _env;
+
+    public PlatsController(RestaurantContext db, IWebHostEnvironment env) : base(db) => _env = env;
 
     public async Task<IActionResult> Index() =>
         View(await _db.Plats
@@ -75,10 +78,29 @@ public class PlatsController : BaseController
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Form([Bind("Id,Nom,Description,Prix,Actif,CategorieId")] Plat plat)
+    public async Task<IActionResult> Form([Bind("Id,Nom,Description,Prix,Actif,CategorieId,ImageUrl")] Plat plat, IFormFile? photo)
     {
         if (!await _db.Categories.AnyAsync(c => c.Id == plat.CategorieId))
             ModelState.AddModelError(nameof(Plat.CategorieId), "Choisissez une catégorie.");
+
+        // Photo envoyée depuis l'ordinateur : enregistrée dans wwwroot/uploads/plats
+        if (photo is { Length: > 0 })
+        {
+            var extension = Path.GetExtension(photo.FileName).ToLowerInvariant();
+            if (!ExtensionsPhoto.Contains(extension))
+                ModelState.AddModelError(nameof(Plat.ImageUrl), "Photo au format JPG, PNG ou WEBP uniquement.");
+            else if (photo.Length > 5 * 1024 * 1024)
+                ModelState.AddModelError(nameof(Plat.ImageUrl), "La photo ne doit pas dépasser 5 Mo.");
+            else if (ModelState.IsValid)
+            {
+                var dossier = Path.Combine(_env.WebRootPath, "uploads", "plats");
+                Directory.CreateDirectory(dossier);
+                var nomFichier = $"{Guid.NewGuid():N}{extension}";
+                await using (var flux = System.IO.File.Create(Path.Combine(dossier, nomFichier)))
+                    await photo.CopyToAsync(flux);
+                plat.ImageUrl = $"/uploads/plats/{nomFichier}";
+            }
+        }
         if (!ModelState.IsValid)
         {
             await RemplirCategoriesAsync();

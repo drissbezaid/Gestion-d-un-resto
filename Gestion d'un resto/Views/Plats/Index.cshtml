@@ -9,12 +9,13 @@
 </div>
 <div class="card">
     <table class="table mb-0">
-        <thead><tr><th>Plat</th><th>Catégorie</th><th>Prix</th><th>Prix actuel</th><th>Ingrédients</th><th>État</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Plat</th><th>Catégorie</th><th>Prix</th><th>Prix actuel</th><th>Ingrédients</th><th>État</th><th></th></tr></thead>
         <tbody>
             @foreach (var p in Model)
             {
                 <tr>
-                    <td>@p.Nom</td>
+                    <td style="width:68px"><img class="vignette" src="@p.ImageAffichee" alt="" loading="lazy" /></td>
+                    <td class="fw-semibold">@p.Nom</td>
                     <td>@p.Categorie?.Libelle</td>
                     <td>@p.Prix.ToDh()</td>
                     <td>@p.PrixApresPromotion(maintenant).ToDh()</td>

@@ -3,9 +3,11 @@
     ViewData["Title"] = "Tableau de bord";
     var gerant = User.IsInRole(Roles.Gerant);
 }
-<div class="mb-4">
-    <h2 class="mb-1">Bonjour, @User.Identity!.Name</h2>
-    <div class="text-muted">@DateTime.Today.ToString("dddd d MMMM yyyy")</div>
+<div class="page-head">
+    <div>
+        <h1>Bonjour, @User.Identity!.Name</h1>
+        <div class="text-muted">@DateTime.Today.ToString("dddd d MMMM yyyy")</div>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">

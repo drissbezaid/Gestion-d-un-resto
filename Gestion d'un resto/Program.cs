@@ -61,6 +61,7 @@ using (var scope = app.Services.CreateScope())
         {
             "IF COL_LENGTH('Ingredients', 'PrixSupplement') IS NULL ALTER TABLE Ingredients ADD PrixSupplement decimal(10,2) NULL;",
             "IF COL_LENGTH('Ingredients', 'QuantiteSupplement') IS NULL ALTER TABLE Ingredients ADD QuantiteSupplement decimal(12,3) NULL;",
+            "IF COL_LENGTH('Plats', 'ImageUrl') IS NULL ALTER TABLE Plats ADD ImageUrl nvarchar(500) NULL;",
             @"IF OBJECT_ID('Coupons') IS NULL CREATE TABLE Coupons (
                 Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Coupons PRIMARY KEY,
                 Code nvarchar(20) NOT NULL,

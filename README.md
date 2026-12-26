@@ -104,6 +104,17 @@ Les montants et les quantités sont de type `decimal`, le type adapté en C# pou
 
 Les droits sur les statuts de commande sont centralisés dans `Helpers/DroitsCommande.cs`.
 
+## Interface
+
+- **Visiteurs :** site vitrine avec en-tête, page d'accueil en grande photo, carte avec photos, filtres par catégorie et recherche, commande à emporter avec panier en direct, réservation et carte de fidélité.
+- **Employés :** barre latérale à 7 rubriques (Accueil, Service, Salle, Carte, Stock, Équipe, Ventes). Les pages d'une rubrique s'affichent en onglets, et chaque rôle ne voit que les siennes (`Helpers/Navigation.cs`).
+- **Thème « Bistro élégant » :** crème, noir et doré, titres en Cormorant Garamond, texte en Manrope, icônes Lucide (`wwwroot/css/site.css`).
+
+## Photos
+
+Chaque plat a une photo. Le gérant peut en envoyer une depuis son ordinateur (enregistrée dans `wwwroot/uploads/plats`) ou coller l'adresse d'une image dans *Carte → Plats → Modifier*.
+Les photos de la carte de départ viennent de [Wikimedia Commons](https://commons.wikimedia.org) sous licences libres (Creative Commons ou domaine public). La page *Crédits photos* (lien en bas du site) renvoie vers la page de chaque photo, avec son auteur et sa licence.
+
 ## Règles de gestion
 
 - **Cycle d'une commande :** *En attente → En préparation → Prête → Servie* (sur place) ou *Retirée* (à emporter). Une commande ne peut être modifiée ou annulée que tant qu'elle est *En attente*.
