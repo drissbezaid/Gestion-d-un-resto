@@ -69,7 +69,11 @@ Code : `Controllers/AccountController.cs`, `Services/CodeVerificationService.cs`
    }
    ```
    Ne mettez jamais ce mot de passe dans `appsettings.json` : ce fichier est publié sur GitHub.
-3. Dans *Équipe → Employés*, mettre une **adresse email réelle** à chaque employé. Les comptes de démonstration ont des adresses `@fourchette.ma` qui ne reçoivent rien.
+3. Donner une **adresse email réelle** aux employés : dans *Équipe → Employés*, ou, pour les 4 comptes de démonstration, en ajoutant dans les secrets utilisateur :
+   ```json
+   "ComptesDemo": { "Email": "votre.adresse@gmail.com" }
+   ```
+   Au démarrage, les comptes qui ont encore une adresse `@fourchette.ma` reçoivent cette adresse. Une adresse modifiée à la main n'est jamais écrasée.
 
 **Première connexion :** tant que Gmail n'est pas configuré, ou si l'adresse de l'employé ne reçoit pas d'email, l'application écrit le code dans la fenêtre *Sortie* de Visual Studio. Cela ne se produit qu'en mode développement. On peut ainsi se connecter avec `admin`, puis renseigner les vraies adresses.
 Pour désactiver la vérification : `"DoubleAuthentification": { "Active": false }` dans `appsettings.json`.
