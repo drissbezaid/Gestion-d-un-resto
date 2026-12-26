@@ -19,6 +19,12 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 builder.Services.Configure<FideliteOptions>(builder.Configuration.GetSection("Fidelite"));
 builder.Services.AddScoped<FideliteService>();
 
+// Vérification en deux étapes : code envoyé par email (Gmail SMTP)
+builder.Services.AddMemoryCache();
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<CodeVerificationService>();
+
 // Hachage des mots de passe des employés
 builder.Services.AddScoped<IPasswordHasher<Employe>, PasswordHasher<Employe>>();
 

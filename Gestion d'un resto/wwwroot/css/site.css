@@ -361,6 +361,7 @@ details summary { cursor: pointer; color: var(--gold-dark); font-weight: 600; }
 .coupon .code, .coupon.code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .06em; }
 
 .validation-summary-valid { display: none; }
+.code-saisie { font-family: var(--serif); font-size: 2.2rem; font-weight: 700; letter-spacing: .6em; text-align: center; padding: .5rem; }
 
 /* ---------- Impression ---------- */
 @media print {

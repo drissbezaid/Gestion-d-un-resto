@@ -46,6 +46,34 @@ D'autres employés se créent dans *Personnel → Employés*.
 
 La chaîne de connexion se trouve dans `appsettings.json` (base `GestionDunResto` sur `(localdb)\mssqllocaldb`).
 
+## Connexion en deux étapes (code par email)
+
+À chaque connexion d'un employé :
+1. il saisit son login et son mot de passe ;
+2. un **code à 6 chiffres** lui est envoyé par email (Gmail SMTP) ;
+3. il saisit le code pour accéder à son espace.
+
+Le code est valable **10 minutes**, avec **5 essais** maximum. Il peut être renvoyé après 60 secondes. Il n'est jamais stocké en clair (empreinte SHA-256, comparaison à temps constant).
+Code : `Controllers/AccountController.cs`, `Services/CodeVerificationService.cs`, `Services/EmailService.cs`.
+
+### Configurer Gmail
+
+1. Sur le compte Google qui enverra les emails, activer la **validation en deux étapes**, puis créer un **mot de passe d'application** (Compte Google → Sécurité → Mots de passe des applications). Google fournit un code de 16 caractères.
+2. Dans Visual Studio : clic droit sur le projet → **Gérer les secrets utilisateur**, puis coller :
+   ```json
+   {
+     "Smtp": {
+       "Utilisateur": "votre.adresse@gmail.com",
+       "MotDePasse": "xxxx xxxx xxxx xxxx"
+     }
+   }
+   ```
+   Ne mettez jamais ce mot de passe dans `appsettings.json` : ce fichier est publié sur GitHub.
+3. Dans *Équipe → Employés*, mettre une **adresse email réelle** à chaque employé. Les comptes de démonstration ont des adresses `@fourchette.ma` qui ne reçoivent rien.
+
+**Première connexion :** tant que Gmail n'est pas configuré, ou si l'adresse de l'employé ne reçoit pas d'email, l'application écrit le code dans la fenêtre *Sortie* de Visual Studio. Cela ne se produit qu'en mode développement. On peut ainsi se connecter avec `admin`, puis renseigner les vraies adresses.
+Pour désactiver la vérification : `"DoubleAuthentification": { "Active": false }` dans `appsettings.json`.
+
 ## Organisation du code
 
 | Dossier | Contenu |
