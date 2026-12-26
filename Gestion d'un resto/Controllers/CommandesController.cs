@@ -398,6 +398,9 @@ public class CommandesController : BaseController
                 Supplements = supplements
                     .Select(i => new SelectListItem($"{i.Nom} (+{i.PrixSupplement!.Value.ToDh()})", i.Id.ToString()))
                     .ToList(),
+                PrixSupplements = supplements.ToDictionary(i => i.Id.ToString(), i => i.PrixSupplement!.Value),
+                Description = p.Description,
+                Image = p.ImageAffichee,
                 IngredientsRecette = p.LignesRecette
                     .Select(lr => new SelectListItem(lr.Ingredient!.Nom, lr.IngredientId.ToString()))
                     .ToList()

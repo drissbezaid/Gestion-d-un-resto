@@ -23,6 +23,11 @@
     <div class="col-sm-4"><div class="card p-3"><div class="stat-label">Total payé</div><div class="stat-value">@commandesPayees.Sum(c => c.Vente!.MontantNet).ToDh()</div></div></div>
 </div>
 
+@if (ViewBag.Carte is Gestion_d_un_resto.Services.CarteFidelite carte)
+{
+    <div class="row g-3 mb-3"><div class="col-lg-6"><partial name="_CarteFidelite" model="carte" /></div></div>
+}
+
 <div class="row g-3">
     <div class="col-lg-6">
         <div class="card h-100">

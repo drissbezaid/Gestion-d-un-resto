@@ -1,0 +1,28 @@
+@model Gestion_d_un_resto.Services.CarteFidelite?
+@{
+    ViewData["Title"] = "Ma carte de fidélité";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card p-4 mb-3 text-center">
+            <div><span class="hero-icon"><i data-lucide="stamp"></i></span></div>
+            <h3 class="mb-1">Ma carte de fidélité</h3>
+            <p class="text-muted mb-3">@ViewBag.RepasRequis repas payés = @ViewBag.Recompense sur le suivant.</p>
+            <form method="get" class="d-flex gap-2">
+                <input type="tel" name="telephone" value="@ViewBag.Telephone" class="form-control" placeholder="Votre numéro de téléphone" required />
+                <button class="btn btn-dark"><i data-lucide="search"></i>Voir</button>
+            </form>
+            @if (ViewBag.Introuvable == true)
+            {
+                <p class="text-danger small mt-2 mb-0">Aucune carte pour ce numéro. Elle est créée à votre première commande ou réservation.</p>
+            }
+        </div>
+
+        @if (Model != null)
+        {
+            <p class="fw-semibold mb-2">Bonjour @Model.Client.Prenom,</p>
+            <partial name="_CarteFidelite" model="Model" />
+            <p class="text-muted small mt-2">Donnez le code de votre coupon à la caisse pour en profiter.</p>
+        }
+    </div>
+</div>

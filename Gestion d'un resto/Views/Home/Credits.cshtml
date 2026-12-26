@@ -1,0 +1,42 @@
+@model List<Plat>
+@{
+    ViewData["Title"] = "Crédits photos";
+    string PageCommons(string url)
+    {
+        const string marqueur = "Special:FilePath/";
+        var i = url.IndexOf(marqueur, StringComparison.Ordinal);
+        if (i < 0) return url;
+        var nom = url[(i + marqueur.Length)..].Split('?')[0];
+        return "https://commons.wikimedia.org/wiki/File:" + nom;
+    }
+}
+<div class="page-head">
+    <div>
+        <h1>Crédits photos</h1>
+        <p class="text-muted mb-0">Les photos de la carte proviennent de Wikimedia Commons, sous licences libres (Creative Commons ou domaine public). L'auteur et la licence de chaque photo sont indiqués sur sa page.</p>
+    </div>
+</div>
+<div class="card">
+    <table class="table">
+        <thead><tr><th></th><th>Plat</th><th>Source</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><img class="vignette" src="@Plat.PhotoCommons("Moroccan traditional dishes.jpg", 200)" alt="" /></td>
+                <td>Photo d'accueil</td>
+                <td><a href="https://commons.wikimedia.org/wiki/File:Moroccan_traditional_dishes.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></td>
+            </tr>
+            @foreach (var p in Model)
+            {
+                var commons = p.ImageUrl!.Contains("commons.wikimedia.org");
+                <tr>
+                    <td><img class="vignette" src="@p.ImageAffichee" alt="" loading="lazy" /></td>
+                    <td>@p.Nom</td>
+                    <td>
+                        @if (commons) { <a href="@PageCommons(p.ImageUrl)" target="_blank" rel="noopener">Wikimedia Commons</a> }
+                        else { <span class="text-muted">Photo du restaurant</span> }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

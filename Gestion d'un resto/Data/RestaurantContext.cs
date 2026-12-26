@@ -24,6 +24,7 @@ public class RestaurantContext : DbContext
     public DbSet<Promotion> Promotions => Set<Promotion>();
     public DbSet<Vente> Ventes => Set<Vente>();
     public DbSet<Facture> Factures => Set<Facture>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<Employe> Employes => Set<Employe>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<CreneauHoraire> CreneauxHoraires => Set<CreneauHoraire>();
@@ -40,6 +41,7 @@ public class RestaurantContext : DbContext
         modelBuilder.Entity<Employe>().HasIndex(e => e.Login).IsUnique();
         modelBuilder.Entity<Facture>().HasIndex(f => f.Numero).IsUnique();
         modelBuilder.Entity<Categorie>().HasIndex(c => c.Libelle).IsUnique();
+        modelBuilder.Entity<Coupon>().HasIndex(c => c.Code).IsUnique();
 
         // ---------- Montants (DH) : 2 décimales ----------
         modelBuilder.Entity<Plat>().Property(p => p.Prix).HasPrecision(10, 2);
@@ -50,6 +52,8 @@ public class RestaurantContext : DbContext
         modelBuilder.Entity<Vente>().Property(v => v.MontantBrut).HasPrecision(12, 2);
         modelBuilder.Entity<Vente>().Property(v => v.RemiseExceptionnelle).HasPrecision(12, 2);
         modelBuilder.Entity<Vente>().Property(v => v.MontantNet).HasPrecision(12, 2);
+        modelBuilder.Entity<Vente>().Property(v => v.RemiseCoupon).HasPrecision(12, 2);
+        modelBuilder.Entity<Coupon>().Property(c => c.Valeur).HasPrecision(10, 2);
         modelBuilder.Entity<Facture>().Property(f => f.MontantHT).HasPrecision(12, 2);
         modelBuilder.Entity<Facture>().Property(f => f.MontantTTC).HasPrecision(12, 2);
         modelBuilder.Entity<Facture>().Property(f => f.TauxTVA).HasPrecision(5, 2);
@@ -152,6 +156,15 @@ public class RestaurantContext : DbContext
         modelBuilder.Entity<Vente>()
             .HasOne(v => v.Employe).WithMany(e => e.Ventes)
             .HasForeignKey(v => v.EmployeId).OnDelete(DeleteBehavior.Restrict);
+
+        // Coupons : réservé à un client (facultatif), utilisé au plus une fois par une vente
+        modelBuilder.Entity<Coupon>()
+            .HasOne(c => c.Client).WithMany(c => c.Coupons)
+            .HasForeignKey(c => c.ClientId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Vente>()
+            .HasOne(v => v.Coupon).WithOne(c => c.Vente)
+            .HasForeignKey<Vente>(v => v.CouponId).OnDelete(DeleteBehavior.Restrict);
 
         // Composition : Vente ◆— Facture
         modelBuilder.Entity<Facture>()

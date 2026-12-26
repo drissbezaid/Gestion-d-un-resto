@@ -13,7 +13,7 @@
 <div class="card p-4">
     <div class="d-flex justify-content-between">
         <div>
-            <h3 class="mb-0">Restaurant Les Deux B</h3>
+            <h3 class="mb-0">Fourchette Bistro</h3>
             <div class="text-muted small">Casablanca – Maroc</div>
         </div>
         <div class="text-end">
@@ -59,6 +59,10 @@
                 @if (Model.RemiseExceptionnelle > 0)
                 {
                     <tr><td>Remise</td><td class="text-end">- @Model.RemiseExceptionnelle.ToDh()</td></tr>
+                }
+                @if (Model.Coupon != null)
+                {
+                    <tr><td>Coupon @Model.Coupon.Code</td><td class="text-end">- @Model.RemiseCoupon.ToDh()</td></tr>
                 }
                 <tr><td>Total HT</td><td class="text-end">@f.MontantHT.ToDh()</td></tr>
                 <tr><td>TVA (@f.TauxTVA.ToString("0.##") %)</td><td class="text-end">@f.MontantTVA.ToDh()</td></tr>

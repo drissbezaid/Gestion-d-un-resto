@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Gestion_d_un_resto.Data;
 using Gestion_d_un_resto.Models;
+using Gestion_d_un_resto.Services;
 
 namespace Gestion_d_un_resto.Controllers;
 
@@ -10,7 +11,9 @@ namespace Gestion_d_un_resto.Controllers;
 [Authorize(Roles = Roles.Gerant + "," + Roles.Serveur)]
 public class ClientsController : BaseController
 {
-    public ClientsController(RestaurantContext db) : base(db) { }
+    private readonly FideliteService _fidelite;
+
+    public ClientsController(RestaurantContext db, FideliteService fidelite) : base(db) => _fidelite = fidelite;
 
     public async Task<IActionResult> Index(string? q)
     {
@@ -38,7 +41,9 @@ public class ClientsController : BaseController
             .Include(c => c.Commandes).ThenInclude(c => c.Vente)
             .AsSplitQuery()
             .FirstOrDefaultAsync(c => c.Id == id);
-        return client == null ? NotFound() : View(client);
+        if (client == null) return NotFound();
+        ViewBag.Carte = await _fidelite.ChargerCarteAsync(client);
+        return View(client);
     }
 
     [HttpGet]

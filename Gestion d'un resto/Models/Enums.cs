@@ -55,6 +55,12 @@ public enum ModePaiement
     [Display(Name = "Paiement mobile")] PaiementMobile
 }
 
+public enum OrigineCoupon
+{
+    [Display(Name = "Créé par le gérant")] Manuel,
+    [Display(Name = "Carte de fidélité")] Fidelite
+}
+
 public enum StatutTache
 {
     [Display(Name = "À faire")] AFaire,

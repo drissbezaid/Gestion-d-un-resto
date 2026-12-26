@@ -34,7 +34,7 @@
                     <td>@v.Commande?.Client?.NomComplet</td>
                     <td>@v.Employe?.NomComplet</td>
                     <td>@v.ModePaiement.ToLabel()</td>
-                    <td class="text-end">@v.RemiseExceptionnelle.ToDh()</td>
+                    <td class="text-end">@((v.RemiseExceptionnelle + v.RemiseCoupon).ToDh())</td>
                     <td class="text-end">@v.MontantNet.ToDh()</td>
                 </tr>
             }

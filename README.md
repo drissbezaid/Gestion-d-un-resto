@@ -104,12 +104,25 @@ Les montants et les quantités sont de type `decimal`, le type adapté en C# pou
 
 Les droits sur les statuts de commande sont centralisés dans `Helpers/DroitsCommande.cs`.
 
+## Interface
+
+- **Visiteurs :** site vitrine avec en-tête, page d'accueil en grande photo, carte avec photos, filtres par catégorie et recherche, commande à emporter avec panier en direct, réservation et carte de fidélité.
+- **Employés :** barre latérale à 7 rubriques (Accueil, Service, Salle, Carte, Stock, Équipe, Ventes). Les pages d'une rubrique s'affichent en onglets, et chaque rôle ne voit que les siennes (`Helpers/Navigation.cs`).
+- **Thème « Bistro élégant » :** crème, noir et doré, titres en Cormorant Garamond, texte en Manrope, icônes Lucide (`wwwroot/css/site.css`).
+
+## Photos
+
+Chaque plat a une photo. Le gérant peut en envoyer une depuis son ordinateur (enregistrée dans `wwwroot/uploads/plats`) ou coller l'adresse d'une image dans *Carte → Plats → Modifier*.
+Les photos de la carte de départ viennent de [Wikimedia Commons](https://commons.wikimedia.org) sous licences libres (Creative Commons ou domaine public). La page *Crédits photos* (lien en bas du site) renvoie vers la page de chaque photo, avec son auteur et sa licence.
+
 ## Règles de gestion
 
 - **Cycle d'une commande :** *En attente → En préparation → Prête → Servie* (sur place) ou *Retirée* (à emporter). Une commande ne peut être modifiée ou annulée que tant qu'elle est *En attente*.
 - **Stock :** le passage en préparation décrémente le stock selon la recette de chaque plat. Un ingrédient retiré par le client n'est pas consommé, un ingrédient ajouté est consommé en plus. Si un ingrédient manque, le passage est refusé.
 - **Disponibilité :** un plat n'est proposé que s'il est actif, qu'il a une recette et que tous ses ingrédients sont en stock.
 - **Suppléments :** un ingrédient avec un *prix de supplément* et une *quantité par supplément* est proposé au client (« Avec : … »). Le supplément est facturé et consommé dans le stock.
+- **Coupons :** le gérant crée des codes promo (pourcentage ou montant fixe, date d'expiration, réservés ou non à un client). Un coupon se saisit à la caisse et ne sert qu'une fois. Le code `BIENVENUE` (-10 %) est créé au premier lancement.
+- **Carte de fidélité :** chaque commande payée par un client identifié compte comme un repas. Au 5e repas, un coupon de 50 DH valable 60 jours lui est offert automatiquement pour le suivant (réglable dans `appsettings.json`, section `Fidelite`). Le client consulte sa carte sur la page publique *Ma carte de fidélité* avec son téléphone. Le caissier peut rattacher un client à une commande anonyme au moment du paiement.
 - **Promotions :** la meilleure promotion valide est appliquée automatiquement, et le prix est figé dans la ligne de commande.
 - **Encaissement :** la page *Caisse* liste les commandes à encaisser. Une commande sur place s'encaisse une fois servie et le paiement libère la table ; une commande à emporter s'encaisse dès qu'elle est passée et passe à *Retirée* si elle était prête.
 - **Facture :** TTC = montant payé, HT = TTC / (1 + TVA). La TVA est de 10 % par défaut et se modifie à l'encaissement.

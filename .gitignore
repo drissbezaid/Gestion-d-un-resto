@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Photos envoyées par le gérant (données de l application)
+Gestion d'un resto/wwwroot/uploads/

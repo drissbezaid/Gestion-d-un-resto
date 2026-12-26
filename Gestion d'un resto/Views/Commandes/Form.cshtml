@@ -2,141 +2,215 @@
 @{
     ViewData["Title"] = Model.SurPlace ? "Commande sur place" : "Commande à emporter";
     var action = Model.SurPlace ? "CreerSurPlace" : "Emporter";
-    string? categoreCourante = null;
+    var categories = Model.Lignes.Select(l => l.Categorie).Distinct().ToList();
 }
-<h2 class="mb-3">@ViewData["Title"]</h2>
-
-<form asp-action="@action" method="post">
-    <input type="hidden" asp-for="SurPlace" />
-    <div asp-validation-summary="ModelOnly" class="text-danger fw-bold"></div>
-
-    <div class="card p-3 mb-3">
-        <div class="row g-3">
-            @if (Model.SurPlace)
-            {
-                <div class="col-md-4">
-                    <label asp-for="TableId" class="form-label"></label>
-                    <select asp-for="TableId" asp-items="Model.Tables" class="form-select">
-                        <option value="">-- Choisir une table --</option>
-                    </select>
-                    <span asp-validation-for="TableId" class="text-danger"></span>
-                </div>
-                <div class="col-md-2">
-                    <label asp-for="NbCouverts" class="form-label"></label>
-                    <input asp-for="NbCouverts" class="form-control" min="1" max="50" />
-                </div>
-                <div class="col-12 text-muted small">Client (facultatif sur place) :</div>
-            }
-            else
-            {
-                <div class="col-md-4">
-                    <label asp-for="HeureRetraitPrevue" class="form-label"></label>
-                    <input asp-for="HeureRetraitPrevue" type="datetime-local" class="form-control" />
-                    <span asp-validation-for="HeureRetraitPrevue" class="text-danger"></span>
-                </div>
-                <div class="col-12 text-muted small">Vos coordonnées :</div>
-            }
-            <div class="col-md-3">
-                <label asp-for="Nom" class="form-label"></label>
-                <input asp-for="Nom" class="form-control" />
-            </div>
-            <div class="col-md-3">
-                <label asp-for="Prenom" class="form-label"></label>
-                <input asp-for="Prenom" class="form-control" />
-            </div>
-            <div class="col-md-3">
-                <label asp-for="Telephone" class="form-label"></label>
-                <input asp-for="Telephone" class="form-control" />
-                <span asp-validation-for="Telephone" class="text-danger"></span>
-            </div>
-            <div class="col-md-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-        </div>
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Choisissez les plats avec + et −, personnalisez-les si besoin, puis validez à droite.</p>
     </div>
+</div>
 
-    <div class="card p-3">
-        <h5>Choix des plats</h5>
-        @if (Model.Lignes.Count == 0)
-        {
-            <p class="text-muted">Aucun plat disponible pour le moment.</p>
-        }
-        <table class="table">
-            <thead>
-                <tr><th>Plat</th><th>Prix</th><th style="width:110px">Quantité</th><th>Personnalisation</th></tr>
-            </thead>
-            <tbody>
+<form asp-action="@action" method="post" id="form-commande">
+    <input type="hidden" asp-for="SurPlace" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row g-4">
+        <!-- ============ Plats ============ -->
+        <div class="col-xl-8">
+            <div class="menu-barre">
+                <div class="chips" role="group" aria-label="Catégories">
+                    <button type="button" class="chip active" data-filtre="">Tout</button>
+                    @foreach (var c in categories)
+                    {
+                        <button type="button" class="chip" data-filtre="@c">@c</button>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Lignes.Count == 0)
+            {
+                <p class="empty">Aucun plat disponible pour le moment.</p>
+            }
+
+            <div class="plats-grille">
                 @for (var i = 0; i < Model.Lignes.Count; i++)
                 {
                     var ligne = Model.Lignes[i];
-                    if (ligne.Categorie != categoreCourante)
-                    {
-                        categoreCourante = ligne.Categorie;
-                        <tr class="table-light"><td colspan="4" class="fw-bold">@ligne.Categorie</td></tr>
-                    }
-                    <tr>
-                        <td>
-                            <input type="hidden" asp-for="Lignes[i].PlatId" />
-                            @ligne.PlatNom
-                        </td>
-                        <td class="text-nowrap">
-                            @if (ligne.PrixPromo < ligne.Prix)
-                            {
-                                <del class="text-muted small">@ligne.Prix.ToDh()</del>
-                                <span class="text-danger fw-bold">@ligne.PrixPromo.ToDh()</span>
-                            }
-                            else
-                            {
-                                @ligne.Prix.ToDh()
-                            }
-                        </td>
-                        <td>
-                            <input asp-for="Lignes[i].Quantite" class="form-control" min="0" max="100" />
-                        </td>
-                        <td>
-                            <input asp-for="Lignes[i].Commentaire" class="form-control form-control-sm mb-1" placeholder="Remarque (cuisson, allergie…)" />
-                            @if (ligne.IngredientsRecette.Count > 0)
-                            {
-                                <div>
-                                    <span class="small text-muted me-1">Sans :</span>
-                                    @foreach (var ingredient in ligne.IngredientsRecette)
-                                    {
-                                        var idCase = $"retrait-{i}-{ingredient.Value}";
-                                        <div class="form-check form-check-inline small">
-                                            <input class="form-check-input" type="checkbox" id="@idCase"
-                                                   name="Lignes[@i].IngredientsRetires" value="@ingredient.Value"
-                                                   checked="@ligne.IngredientsRetires.Contains(int.Parse(ingredient.Value))" />
-                                            <label class="form-check-label" for="@idCase">@ingredient.Text</label>
-                                        </div>
-                                    }
+                    <article class="plat-card @(ligne.Quantite > 0 ? "choisi" : "")" data-categorie="@ligne.Categorie" data-nom="@ligne.PlatNom" data-prix="@ligne.PrixPromo.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        <input type="hidden" asp-for="Lignes[i].PlatId" />
+                        <div class="plat-photo">
+                            <img src="@ligne.Image" alt="@ligne.PlatNom" loading="lazy" />
+                            @if (ligne.PrixPromo < ligne.Prix) { <span class="badge bg-dark">Promo</span> }
+                        </div>
+                        <div class="plat-body">
+                            <h3 class="plat-nom">@ligne.PlatNom</h3>
+                            @if (!string.IsNullOrEmpty(ligne.Description)) { <p class="plat-desc">@ligne.Description</p> }
+                            <div class="plat-pied">
+                                <span class="plat-prix">
+                                    @if (ligne.PrixPromo < ligne.Prix) { <del>@ligne.Prix.ToString("0")</del> }
+                                    @ligne.PrixPromo.ToDh()
+                                </span>
+                                <div class="stepper">
+                                    <button type="button" data-pas="-1" aria-label="Retirer un @ligne.PlatNom"><i data-lucide="minus"></i></button>
+                                    <input asp-for="Lignes[i].Quantite" type="number" min="0" max="100" class="quantite" aria-label="Quantité de @ligne.PlatNom" />
+                                    <button type="button" data-pas="1" aria-label="Ajouter un @ligne.PlatNom"><i data-lucide="plus"></i></button>
                                 </div>
-                            }
-                            @if (ligne.Supplements.Count > 0)
-                            {
-                                <div>
-                                    <span class="small text-muted me-1">Avec :</span>
-                                    @foreach (var supplement in ligne.Supplements)
-                                    {
-                                        var idCase = $"supplement-{i}-{supplement.Value}";
-                                        <div class="form-check form-check-inline small">
-                                            <input class="form-check-input" type="checkbox" id="@idCase"
-                                                   name="Lignes[@i].SupplementsAjoutes" value="@supplement.Value"
-                                                   checked="@ligne.SupplementsAjoutes.Contains(int.Parse(supplement.Value))" />
-                                            <label class="form-check-label" for="@idCase">@supplement.Text</label>
-                                        </div>
-                                    }
-                                </div>
-                            }
-                        </td>
-                    </tr>
+                            </div>
+
+                            <details class="perso">
+                                <summary>Personnaliser</summary>
+                                @if (ligne.IngredientsRecette.Count > 0)
+                                {
+                                    <div class="mt-2">
+                                        <div class="small text-muted mb-1">Sans :</div>
+                                        @foreach (var ingredient in ligne.IngredientsRecette)
+                                        {
+                                            var idCase = $"retrait-{i}-{ingredient.Value}";
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="@idCase"
+                                                       name="Lignes[@i].IngredientsRetires" value="@ingredient.Value"
+                                                       checked="@ligne.IngredientsRetires.Contains(int.Parse(ingredient.Value))" />
+                                                <label class="form-check-label" for="@idCase">@ingredient.Text</label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                @if (ligne.Supplements.Count > 0)
+                                {
+                                    <div class="mt-2">
+                                        <div class="small text-muted mb-1">Avec (supplément) :</div>
+                                        @foreach (var supplement in ligne.Supplements)
+                                        {
+                                            var idCase = $"supplement-{i}-{supplement.Value}";
+                                            var prixSup = ligne.PrixSupplements.TryGetValue(supplement.Value, out var ps) ? ps : 0;
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input supplement" type="checkbox" id="@idCase"
+                                                       name="Lignes[@i].SupplementsAjoutes" value="@supplement.Value"
+                                                       data-prix="@prixSup.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                                       checked="@ligne.SupplementsAjoutes.Contains(int.Parse(supplement.Value))" />
+                                                <label class="form-check-label" for="@idCase">@supplement.Text</label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                <input asp-for="Lignes[i].Commentaire" class="form-control form-control-sm mt-2" placeholder="Remarque (cuisson, allergie…)" />
+                            </details>
+                        </div>
+                    </article>
                 }
-            </tbody>
-        </table>
-        <div>
-            <button type="submit" class="btn btn-dark">Valider la commande</button>
+            </div>
+        </div>
+
+        <!-- ============ Panier ============ -->
+        <div class="col-xl-4">
+            <div class="card p-4 panier">
+                <h3 class="mb-3 title-icon"><i data-lucide="shopping-bag"></i>Votre commande</h3>
+
+                <div id="panier-lignes" class="mb-2"><p class="text-muted small mb-0">Aucun plat choisi.</p></div>
+                <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mb-3">
+                    <span class="text-muted">Total</span>
+                    <span class="panier-total" id="panier-total">0,00 DH</span>
+                </div>
+
+                @if (Model.SurPlace)
+                {
+                    <div class="row g-2 mb-2">
+                        <div class="col-8">
+                            <label asp-for="TableId" class="form-label"></label>
+                            <select asp-for="TableId" asp-items="Model.Tables" class="form-select">
+                                <option value="">-- Choisir --</option>
+                            </select>
+                            <span asp-validation-for="TableId" class="text-danger"></span>
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="NbCouverts" class="form-label">Couverts</label>
+                            <input asp-for="NbCouverts" class="form-control" min="1" max="50" />
+                        </div>
+                    </div>
+                    <details class="mb-3">
+                        <summary class="small">Client (facultatif, pour sa carte de fidélité)</summary>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6"><input asp-for="Prenom" class="form-control" placeholder="Prénom" /></div>
+                            <div class="col-6"><input asp-for="Nom" class="form-control" placeholder="Nom" /></div>
+                            <div class="col-12"><input asp-for="Telephone" class="form-control" placeholder="Téléphone" /></div>
+                        </div>
+                    </details>
+                }
+                else
+                {
+                    <div class="mb-2">
+                        <label asp-for="HeureRetraitPrevue" class="form-label"></label>
+                        <input asp-for="HeureRetraitPrevue" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="HeureRetraitPrevue" class="text-danger"></span>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><input asp-for="Prenom" class="form-control" placeholder="Prénom" /></div>
+                        <div class="col-6"><input asp-for="Nom" class="form-control" placeholder="Nom" /></div>
+                        <div class="col-12">
+                            <input asp-for="Telephone" class="form-control" placeholder="Téléphone" />
+                            <span asp-validation-for="Telephone" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <input asp-for="Email" class="form-control" placeholder="Email (facultatif)" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-gold btn-lg w-100"><i data-lucide="check"></i>Valider la commande</button>
+                @if (!Model.SurPlace)
+                {
+                    <p class="small text-muted mt-2 mb-0">Paiement au comptoir lors du retrait. Un coupon de fidélité se donne à la caisse.</p>
+                }
+            </div>
         </div>
     </div>
 </form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        {
+            const cartes = [...document.querySelectorAll('#form-commande .plat-card')];
+            const lignesPanier = document.getElementById('panier-lignes');
+            const totalPanier = document.getElementById('panier-total');
+            const dh = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DH';
+            const texte = t => { const s = document.createElement('span'); s.textContent = t; return s.innerHTML; };
+
+            const recalculer = () => {
+                let total = 0, html = '';
+                cartes.forEach(c => {
+                    const q = parseInt(c.querySelector('.quantite').value, 10) || 0;
+                    c.classList.toggle('choisi', q > 0);
+                    if (q <= 0) return;
+                    let unitaire = parseFloat(c.dataset.prix);
+                    c.querySelectorAll('.supplement:checked').forEach(s => unitaire += parseFloat(s.dataset.prix));
+                    const sousTotal = Math.round(unitaire * q * 100) / 100;
+                    total += sousTotal;
+                    html += `<div class="panier-ligne"><span>${q} × ${texte(c.dataset.nom)}</span><span>${dh(sousTotal)}</span></div>`;
+                });
+                lignesPanier.innerHTML = html || '<p class="text-muted small mb-0">Aucun plat choisi.</p>';
+                totalPanier.textContent = dh(Math.round(total * 100) / 100);
+            };
+
+            cartes.forEach(c => {
+                const champ = c.querySelector('.quantite');
+                c.querySelectorAll('[data-pas]').forEach(b => b.addEventListener('click', () => {
+                    champ.value = Math.min(100, Math.max(0, (parseInt(champ.value, 10) || 0) + parseInt(b.dataset.pas, 10)));
+                    recalculer();
+                }));
+                champ.addEventListener('input', recalculer);
+                c.querySelectorAll('.supplement').forEach(s => s.addEventListener('change', recalculer));
+            });
+
+            const chips = document.querySelectorAll('.chip');
+            chips.forEach(ch => ch.addEventListener('click', () => {
+                chips.forEach(x => x.classList.toggle('active', x === ch));
+                cartes.forEach(c => c.hidden = !!ch.dataset.filtre && c.dataset.categorie !== ch.dataset.filtre);
+            }));
+
+            recalculer();
+        }
+    </script>
+}

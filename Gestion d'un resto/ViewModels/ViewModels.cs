@@ -131,6 +131,9 @@ public class LignePanierViewModel
     [ValidateNever] public decimal PrixPromo { get; set; }
     [ValidateNever] public List<SelectListItem> IngredientsRecette { get; set; } = new();
     [ValidateNever] public List<SelectListItem> Supplements { get; set; } = new();
+    [ValidateNever] public Dictionary<string, decimal> PrixSupplements { get; set; } = new();
+    [ValidateNever] public string? Description { get; set; }
+    [ValidateNever] public string Image { get; set; } = Plat.ImageParDefaut;
 }
 
 public class PersonnalisationFormViewModel
@@ -164,6 +167,17 @@ public class EncaissementViewModel
 
     [Range(0, 100), Display(Name = "Taux de TVA (%)")]
     public decimal TauxTVA { get; set; } = 10;
+
+    [StringLength(20), Display(Name = "Code coupon")]
+    public string? CodeCoupon { get; set; }
+
+    // Pour rattacher un client (carte de fidélité) à une commande anonyme
+    [Phone, StringLength(20), Display(Name = "Téléphone du client")]
+    public string? TelephoneClient { get; set; }
+    [StringLength(50), Display(Name = "Nom")] public string? NomClient { get; set; }
+    [StringLength(50), Display(Name = "Prénom")] public string? PrenomClient { get; set; }
+
+    [ValidateNever] public Gestion_d_un_resto.Services.CarteFidelite? Carte { get; set; }
 }
 
 public class CaisseViewModel

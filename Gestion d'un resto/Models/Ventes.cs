@@ -38,6 +38,72 @@ public class Promotion : IValidatableObject
     }
 }
 
+/// <summary>
+/// Code de réduction utilisable une seule fois à l'encaissement.
+/// Créé par le gérant (code promo) ou gagné automatiquement avec la carte de fidélité.
+/// </summary>
+public class Coupon : IValidatableObject
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Le code est obligatoire."), StringLength(20, MinimumLength = 4)]
+    public string Code { get; set; } = string.Empty;
+
+    public TypePromotion Type { get; set; } = TypePromotion.MontantFixe;
+
+    [Range(0.01, 100000, ErrorMessage = "La valeur doit être positive.")]
+    public decimal Valeur { get; set; }
+
+    [Display(Name = "Créé le")]
+    public DateTime DateCreation { get; set; } = DateTime.Now;
+
+    [DataType(DataType.Date), Display(Name = "Valable jusqu'au")]
+    public DateTime DateExpiration { get; set; } = DateTime.Today.AddDays(30);
+
+    public OrigineCoupon Origine { get; set; } = OrigineCoupon.Manuel;
+
+    /// <summary>Client à qui le coupon est réservé (null = utilisable par tout le monde).</summary>
+    public int? ClientId { get; set; }
+    public Client? Client { get; set; }
+
+    /// <summary>Vente sur laquelle le coupon a été utilisé (null = pas encore utilisé).</summary>
+    public Vente? Vente { get; set; }
+
+    public bool EstUtilise => Vente != null;
+    public bool EstExpire(DateTime date) => date.Date > DateExpiration.Date;
+
+    public string Libelle => Type == TypePromotion.Pourcentage ? $"-{Valeur:0.##} %" : $"-{Valeur:0.##} DH";
+
+    /// <summary>Vente doit être chargé. Renvoie null si le coupon est utilisable, sinon la raison du refus.</summary>
+    public string? VerifierUtilisable(int? clientId, DateTime date)
+    {
+        if (EstUtilise) return "Ce coupon a déjà été utilisé.";
+        if (EstExpire(date)) return $"Ce coupon a expiré le {DateExpiration:dd/MM/yyyy}.";
+        if (ClientId != null && ClientId != clientId) return "Ce coupon est réservé à un autre client.";
+        return null;
+    }
+
+    public decimal CalculerRemise(decimal montant) => Type == TypePromotion.Pourcentage
+        ? Math.Round(montant * Valeur / 100m, 2)
+        : Math.Min(Valeur, montant);
+
+    /// <summary>Génère un code lisible (sans 0/O ni 1/I pour éviter les confusions).</summary>
+    public static string GenererCode(string prefixe)
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var suffixe = new string(Enumerable.Range(0, 6)
+            .Select(_ => alphabet[System.Security.Cryptography.RandomNumberGenerator.GetInt32(alphabet.Length)])
+            .ToArray());
+        return $"{prefixe}-{suffixe}";
+    }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Type == TypePromotion.Pourcentage && Valeur > 100)
+            yield return new ValidationResult("Un pourcentage ne peut pas dépasser 100.", new[] { nameof(Valeur) });
+    }
+}
+
 public class Vente
 {
     public int Id { get; set; }
@@ -49,6 +115,13 @@ public class Vente
 
     [Display(Name = "Remise exceptionnelle")]
     public decimal RemiseExceptionnelle { get; set; }
+
+    /// <summary>Réduction apportée par le coupon (0 sans coupon).</summary>
+    [Display(Name = "Remise coupon")]
+    public decimal RemiseCoupon { get; set; }
+
+    public int? CouponId { get; set; }
+    public Coupon? Coupon { get; set; }
 
     [Display(Name = "Montant net")]
     public decimal MontantNet { get; set; }
@@ -65,7 +138,15 @@ public class Vente
 
     public Facture? Facture { get; set; }
 
-    public decimal CalculerMontantNet() => Math.Max(0, MontantBrut - RemiseExceptionnelle);
+    public decimal CalculerMontantNet() => Math.Max(0, MontantBrut - RemiseExceptionnelle - RemiseCoupon);
+
+    /// <summary>Applique un coupon sur le montant restant après la remise exceptionnelle.</summary>
+    public void AppliquerCoupon(Coupon coupon)
+    {
+        Coupon = coupon;
+        CouponId = coupon.Id;
+        RemiseCoupon = coupon.CalculerRemise(Math.Max(0, MontantBrut - RemiseExceptionnelle));
+    }
 
     public Facture GenererFacture(decimal tauxTva)
     {

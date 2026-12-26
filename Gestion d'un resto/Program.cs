@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Gestion_d_un_resto.Data;
 using Gestion_d_un_resto.Models;
+using Gestion_d_un_resto.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,10 @@ builder.Services.AddControllersWithViews();
 // Base de données SQL Server (chaîne de connexion dans appsettings.json)
 builder.Services.AddDbContext<RestaurantContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("RestaurantContext")));
+
+// Carte de fidélité (réglages dans appsettings.json, section « Fidelite »)
+builder.Services.Configure<FideliteOptions>(builder.Configuration.GetSection("Fidelite"));
+builder.Services.AddScoped<FideliteService>();
 
 // Hachage des mots de passe des employés
 builder.Services.AddScoped<IPasswordHasher<Employe>, PasswordHasher<Employe>>();
@@ -50,13 +55,30 @@ using (var scope = app.Services.CreateScope())
     {
         db.Database.EnsureCreated();
 
-        // EnsureCreated ne modifie pas une base existante : on ajoute ici les colonnes
-        // apparues après sa création (sinon « Invalid column name »).
-        db.Database.ExecuteSqlRaw(@"
-            IF COL_LENGTH('Ingredients', 'PrixSupplement') IS NULL
-                ALTER TABLE Ingredients ADD PrixSupplement decimal(10,2) NULL;
-            IF COL_LENGTH('Ingredients', 'QuantiteSupplement') IS NULL
-                ALTER TABLE Ingredients ADD QuantiteSupplement decimal(12,3) NULL;");
+        // EnsureCreated ne modifie pas une base existante : on ajoute ici les tables et colonnes
+        // apparues après sa création (sinon « Invalid column name »). Une instruction par lot SQL.
+        string[] miseAJour =
+        {
+            "IF COL_LENGTH('Ingredients', 'PrixSupplement') IS NULL ALTER TABLE Ingredients ADD PrixSupplement decimal(10,2) NULL;",
+            "IF COL_LENGTH('Ingredients', 'QuantiteSupplement') IS NULL ALTER TABLE Ingredients ADD QuantiteSupplement decimal(12,3) NULL;",
+            "IF COL_LENGTH('Plats', 'ImageUrl') IS NULL ALTER TABLE Plats ADD ImageUrl nvarchar(500) NULL;",
+            @"IF OBJECT_ID('Coupons') IS NULL CREATE TABLE Coupons (
+                Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Coupons PRIMARY KEY,
+                Code nvarchar(20) NOT NULL,
+                Type int NOT NULL,
+                Valeur decimal(10,2) NOT NULL,
+                DateCreation datetime2 NOT NULL,
+                DateExpiration datetime2 NOT NULL,
+                Origine int NOT NULL,
+                ClientId int NULL CONSTRAINT FK_Coupons_Clients_ClientId REFERENCES Clients (Id));",
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Coupons_Code') CREATE UNIQUE INDEX IX_Coupons_Code ON Coupons (Code);",
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Coupons_ClientId') CREATE INDEX IX_Coupons_ClientId ON Coupons (ClientId);",
+            "IF COL_LENGTH('Ventes', 'RemiseCoupon') IS NULL ALTER TABLE Ventes ADD RemiseCoupon decimal(12,2) NOT NULL CONSTRAINT DF_Ventes_RemiseCoupon DEFAULT 0;",
+            "IF COL_LENGTH('Ventes', 'CouponId') IS NULL ALTER TABLE Ventes ADD CouponId int NULL CONSTRAINT FK_Ventes_Coupons_CouponId REFERENCES Coupons (Id);",
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Ventes_CouponId') EXEC('CREATE UNIQUE INDEX IX_Ventes_CouponId ON Ventes (CouponId) WHERE CouponId IS NOT NULL');"
+        };
+        foreach (var sql in miseAJour)
+            db.Database.ExecuteSqlRaw(sql);
     }
     await DbSeeder.SeedAsync(db, hasher);
 }

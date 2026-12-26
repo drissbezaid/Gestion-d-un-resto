@@ -1,37 +1,77 @@
-﻿@{
+﻿@model List<Plat>
+@{
     ViewData["Title"] = "Accueil";
+    ViewData["PleineLargeur"] = true;
+    var maintenant = DateTime.Now;
+    var photoAccueil = Plat.PhotoCommons("Moroccan traditional dishes.jpg", 1920);
 }
-<div class="card hero mb-4">
-    <div><span class="hero-icon"><i data-lucide="utensils"></i></span></div>
-    <h1 class="mb-2">Les Deux B</h1>
-    <p class="text-muted mb-4">Une cuisine maison, servie avec le sourire.</p>
-    <div class="d-flex flex-wrap gap-2 justify-content-center">
-        <a class="btn btn-dark btn-lg" asp-controller="Menu" asp-action="Index"><i data-lucide="book-open"></i>Voir le menu</a>
-        <a class="btn btn-outline-dark btn-lg" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i>Réserver une table</a>
-        <a class="btn btn-outline-dark btn-lg" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i>Commander à emporter</a>
+<section class="hero-public" style="background-image:url('@photoAccueil')">
+    <div class="hero-public-inner">
+        <div class="surtitre">Cuisine marocaine &amp; bistrot</div>
+        <h1>Fourchette Bistro</h1>
+        <p>Tajines mijotés, couscous du vendredi et pâtisseries maison. À savourer sur place ou à emporter.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-gold btn-lg" asp-controller="Menu" asp-action="Index"><i data-lucide="book-open"></i>Découvrir la carte</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i>Réserver une table</a>
+        </div>
     </div>
-</div>
+</section>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <span class="stat-icon mb-3"><i data-lucide="book-open"></i></span>
-            <h5>Notre carte</h5>
-            <p class="text-muted mb-0"><a asp-controller="Menu" asp-action="Index">Consultez le menu</a> : promotions du moment et plats disponibles.</p>
+@if (Model.Count > 0)
+{
+    <section class="section">
+        <div class="section-titre">
+            <div>
+                <h2>À la une</h2>
+                <div class="filet"></div>
+            </div>
+            <a asp-controller="Menu" asp-action="Index" class="btn btn-outline-dark">Toute la carte<i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="plats-grille">
+            @foreach (var plat in Model)
+            {
+                var promo = plat.MeilleurePromotion(maintenant);
+                <article class="plat-card">
+                    <div class="plat-photo">
+                        <img src="@plat.ImageAffichee" alt="@plat.Nom" loading="lazy" />
+                        @if (promo != null) { <span class="badge bg-dark">@promo.Libelle</span> }
+                    </div>
+                    <div class="plat-body">
+                        <h3 class="plat-nom">@plat.Nom</h3>
+                        <p class="plat-desc">@plat.Description</p>
+                        <div class="plat-pied">
+                            <span class="plat-prix">
+                                @if (promo != null) { <del>@plat.Prix.ToString("0")</del> }
+                                @plat.PrixApresPromotion(maintenant).ToDh()
+                            </span>
+                            <span class="small text-muted">@plat.Categorie?.Libelle</span>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+<section class="section">
+    <div class="atouts">
+        <div class="atout">
+            <span class="stat-icon"><i data-lucide="shopping-bag"></i></span>
+            <h3>À emporter</h3>
+            <p class="text-muted mb-3">Composez votre commande en ligne, choisissez l'heure de retrait et payez au comptoir.</p>
+            <a asp-controller="Commandes" asp-action="Emporter">Commander<i data-lucide="arrow-right" class="ms-1"></i></a>
+        </div>
+        <div class="atout">
+            <span class="stat-icon"><i data-lucide="stamp"></i></span>
+            <h3>Carte de fidélité</h3>
+            <p class="text-muted mb-3">Cinq repas payés, et un coupon vous attend pour le suivant.</p>
+            <a asp-controller="Fidelite" asp-action="Index">Voir ma carte<i data-lucide="arrow-right" class="ms-1"></i></a>
+        </div>
+        <div class="atout">
+            <span class="stat-icon"><i data-lucide="calendar-x"></i></span>
+            <h3>Un empêchement ?</h3>
+            <p class="text-muted mb-3">Annulez votre réservation avec son numéro et votre téléphone.</p>
+            <a asp-controller="Reservations" asp-action="Annuler">Annuler<i data-lucide="arrow-right" class="ms-1"></i></a>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <span class="stat-icon mb-3"><i data-lucide="shopping-bag"></i></span>
-            <h5>À emporter</h5>
-            <p class="text-muted mb-0">Commandez en ligne, choisissez l'heure de retrait et payez au comptoir.</p>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <span class="stat-icon mb-3"><i data-lucide="calendar-x"></i></span>
-            <h5>Un empêchement ?</h5>
-            <p class="text-muted mb-0"><a asp-controller="Reservations" asp-action="Annuler">Annulez votre réservation</a> avec son numéro et votre téléphone.</p>
-        </div>
-    </div>
-</div>
+</section>

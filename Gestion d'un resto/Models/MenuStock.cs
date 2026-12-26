@@ -28,6 +28,17 @@ public class Plat
     [Display(Name = "Actif (affiché au menu)")]
     public bool Actif { get; set; } = true;
 
+    /// <summary>Photo du plat : adresse web ou fichier envoyé (/uploads/plats/…).</summary>
+    [StringLength(500), Display(Name = "Photo (adresse web)")]
+    public string? ImageUrl { get; set; }
+
+    public const string ImageParDefaut = "/images/plat-defaut.svg";
+    public string ImageAffichee => string.IsNullOrWhiteSpace(ImageUrl) ? ImageParDefaut : ImageUrl;
+
+    /// <summary>Adresse d'une photo libre de droits de Wikimedia Commons (vignette redimensionnée).</summary>
+    public static string PhotoCommons(string nomFichier, int largeur = 800) =>
+        $"https://commons.wikimedia.org/wiki/Special:FilePath/{Uri.EscapeDataString(nomFichier)}?width={largeur}";
+
     [Display(Name = "Catégorie")]
     public int CategorieId { get; set; }
     public Categorie? Categorie { get; set; }

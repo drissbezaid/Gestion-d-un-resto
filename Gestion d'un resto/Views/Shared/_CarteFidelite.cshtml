@@ -1,0 +1,40 @@
+@model Gestion_d_un_resto.Services.CarteFidelite
+@{
+    var enCaisse = ViewContext.RouteData.Values["action"]?.ToString() == "Encaisser";
+}
+<div class="card p-3 carte-fidelite">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="title-icon fw-semibold"><i data-lucide="stamp"></i>Carte de fidélité</div>
+        <span class="small text-muted">@Model.RepasPayes repas</span>
+    </div>
+    <div class="tampons mb-2">
+        @for (var i = 1; i <= Model.RepasRequis; i++)
+        {
+            <span class="tampon @(i <= Model.Tampons ? "plein" : "")" title="Repas @i">
+                @if (i <= Model.Tampons) { <i data-lucide="check"></i> } else { @i }
+            </span>
+        }
+        <span class="tampon cadeau" title="Récompense"><i data-lucide="gift"></i></span>
+    </div>
+    <div class="small text-muted mb-2">
+        Encore <strong>@Model.RestantAvantCoupon</strong> repas avant de gagner @Model.RecompenseLibelle.
+    </div>
+
+    @if (Model.CouponsActifs.Count > 0)
+    {
+        <div class="small fw-semibold mb-1">Coupons disponibles</div>
+        @foreach (var c in Model.CouponsActifs)
+        {
+            <div class="coupon d-flex justify-content-between align-items-center mb-1">
+                <div>
+                    <span class="code">@c.Code</span>
+                    <span class="small text-muted ms-1">@c.Libelle · jusqu'au @c.DateExpiration.ToString("dd/MM/yyyy")</span>
+                </div>
+                @if (enCaisse)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-dark" data-coupon="@c.Code">Utiliser</button>
+                }
+            </div>
+        }
+    }
+</div>

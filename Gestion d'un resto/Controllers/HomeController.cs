@@ -17,7 +17,26 @@ public class HomeController : BaseController
     public async Task<IActionResult> Index()
     {
         var employeId = User.EmployeId();
-        if (employeId == null) return View();
+        if (employeId == null)
+        {
+            // Accueil public : quelques plats avec photo, les promotions en premier
+            var maintenant = DateTime.Now;
+            var plats = await _db.Plats
+                .Where(p => p.Actif && p.ImageUrl != null)
+                .Include(p => p.Categorie)
+                .Include(p => p.Promotions)
+                .Include(p => p.LignesRecette).ThenInclude(lr => lr.Ingredient)
+                .AsSplitQuery()
+                .ToListAsync();
+            var selection = plats
+                .Where(p => p.EstDisponible())
+                .OrderByDescending(p => p.MeilleurePromotion(maintenant) != null)
+                .ThenByDescending(p => p.Categorie?.Libelle == "Plats")
+                .ThenByDescending(p => p.Prix)
+                .Take(6)
+                .ToList();
+            return View(selection);
+        }
 
         var aujourdhui = DateTime.Today;
         var demain = aujourdhui.AddDays(1);
@@ -42,6 +61,10 @@ public class HomeController : BaseController
         };
         return View("Dashboard", vm);
     }
+
+    /// <summary>Crédits des photos (Wikimedia Commons, licences libres).</summary>
+    public async Task<IActionResult> Credits() =>
+        View(await _db.Plats.Where(p => p.ImageUrl != null).OrderBy(p => p.Nom).ToListAsync());
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() =>
