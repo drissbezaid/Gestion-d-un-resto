@@ -49,6 +49,21 @@ public static class DbSeeder
         }
         await db.SaveChangesAsync();
 
+        // ----- Code promo de bienvenue -----
+        if (!await db.Coupons.AnyAsync())
+        {
+            db.Coupons.Add(new Coupon
+            {
+                Code = "BIENVENUE",
+                Type = TypePromotion.Pourcentage,
+                Valeur = 10,
+                DateCreation = DateTime.Now,
+                DateExpiration = DateTime.Today.AddYears(1),
+                Origine = OrigineCoupon.Manuel
+            });
+            await db.SaveChangesAsync();
+        }
+
         // ----- Tables -----
         if (!await db.Tables.AnyAsync())
         {

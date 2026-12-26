@@ -45,6 +45,7 @@
                     <a class="side-link @Actif("Reservations", "Create")" asp-controller="Reservations" asp-action="Create"><i data-lucide="calendar-days"></i><span>Réserver une table</span></a>
                     <a class="side-link @Actif("Commandes", "Emporter")" asp-controller="Commandes" asp-action="Emporter"><i data-lucide="shopping-bag"></i><span>Commander à emporter</span></a>
                     <a class="side-link @Actif("Reservations", "Annuler")" asp-controller="Reservations" asp-action="Annuler"><i data-lucide="calendar-x"></i><span>Annuler une réservation</span></a>
+                    <a class="side-link @Actif("Fidelite")" asp-controller="Fidelite" asp-action="Index"><i data-lucide="stamp"></i><span>Ma carte de fidélité</span></a>
                 }
                 else
                 {
@@ -88,6 +89,7 @@
                         <div class="side-title">Gestion</div>
                         <a class="side-link @(Actif("Ventes", "Index"))" asp-controller="Ventes" asp-action="Index"><i data-lucide="trending-up"></i><span>Ventes</span></a>
                         <a class="side-link @Actif("Promotions")" asp-controller="Promotions" asp-action="Index"><i data-lucide="tag"></i><span>Promotions</span></a>
+                        <a class="side-link @Actif("Coupons")" asp-controller="Coupons" asp-action="Index"><i data-lucide="ticket-percent"></i><span>Coupons</span></a>
                         <a class="side-link @Actif("Employes")" asp-controller="Employes" asp-action="Index"><i data-lucide="users"></i><span>Employés</span></a>
                         <a class="side-link @Actif("Roles")" asp-controller="Roles" asp-action="Index"><i data-lucide="shield-check"></i><span>Rôles</span></a>
                         <a class="side-link @Actif("Planning")" asp-controller="Planning" asp-action="Index"><i data-lucide="calendar-clock"></i><span>Planning</span></a>

@@ -60,6 +60,10 @@
                 {
                     <tr><td>Remise</td><td class="text-end">- @Model.RemiseExceptionnelle.ToDh()</td></tr>
                 }
+                @if (Model.Coupon != null)
+                {
+                    <tr><td>Coupon @Model.Coupon.Code</td><td class="text-end">- @Model.RemiseCoupon.ToDh()</td></tr>
+                }
                 <tr><td>Total HT</td><td class="text-end">@f.MontantHT.ToDh()</td></tr>
                 <tr><td>TVA (@f.TauxTVA.ToString("0.##") %)</td><td class="text-end">@f.MontantTVA.ToDh()</td></tr>
                 <tr class="fw-bold fs-5"><td>Total TTC</td><td class="text-end">@f.CalculerTTC().ToDh()</td></tr>

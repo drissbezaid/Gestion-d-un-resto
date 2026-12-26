@@ -20,6 +20,7 @@ public class Client
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     public ICollection<Commande> Commandes { get; set; } = new List<Commande>();
+    public ICollection<Coupon> Coupons { get; set; } = new List<Coupon>();
 
     public string NomComplet => $"{Prenom} {Nom}";
 

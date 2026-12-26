@@ -1,0 +1,56 @@
+@model List<Coupon>
+@{
+    ViewData["Title"] = "Coupons";
+    var filtre = ViewBag.Filtre as string;
+    var maintenant = DateTime.Now;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Coupons et codes promo</h2>
+    <a asp-action="Create" class="btn btn-dark"><i data-lucide="plus"></i>Nouveau code promo</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-sm @(filtre == null ? "btn-dark" : "btn-outline-dark")">Tous</a>
+    <a asp-action="Index" asp-route-filtre="actifs" class="btn btn-sm @(filtre == "actifs" ? "btn-dark" : "btn-outline-dark")">Utilisables</a>
+    <a asp-action="Index" asp-route-filtre="utilises" class="btn btn-sm @(filtre == "utilises" ? "btn-dark" : "btn-outline-dark")">Utilisés</a>
+    <a asp-action="Index" asp-route-filtre="fidelite" class="btn btn-sm @(filtre == "fidelite" ? "btn-dark" : "btn-outline-dark")">Fidélité</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead><tr><th>Code</th><th>Réduction</th><th>Origine</th><th>Client</th><th>Expire le</th><th>État</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><span class="coupon code d-inline-block">@c.Code</span></td>
+                    <td>@c.Libelle</td>
+                    <td>@c.Origine.ToLabel()</td>
+                    <td>
+                        @if (c.Client != null) { <a asp-controller="Clients" asp-action="Details" asp-route-id="@c.ClientId">@c.Client.NomComplet</a> }
+                        else { <span class="text-muted">Tout le monde</span> }
+                    </td>
+                    <td>@c.DateExpiration.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (c.EstUtilise) { <span class="badge bg-secondary">Utilisé le @c.Vente!.DateHeure.ToString("dd/MM")</span> }
+                        else if (c.EstExpire(maintenant)) { <span class="badge bg-danger">Expiré</span> }
+                        else { <span class="badge bg-success">Utilisable</span> }
+                    </td>
+                    <td class="text-end">
+                        @if (!c.EstUtilise)
+                        {
+                            <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Supprimer ce coupon ?');">
+                                <button class="btn btn-sm btn-outline-danger"><i data-lucide="trash-2"></i>Supprimer</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="empty">Aucun coupon.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small mt-2">Les coupons « Carte de fidélité » sont créés automatiquement à l'encaissement, tous les 5 repas payés par un même client (réglable dans appsettings.json).</p>

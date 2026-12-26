@@ -260,18 +260,37 @@ CREATE INDEX IX_Personnalisations_IngredientId ON Personnalisations (IngredientI
 
 /* ============================= VENTES ============================= */
 
+-- Coupons : code promo (gérant) ou récompense de la carte de fidélité ; utilisé au plus une fois
+CREATE TABLE Coupons (
+    Id              int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Coupons PRIMARY KEY,
+    Code            nvarchar(20)  NOT NULL,
+    Type            int           NOT NULL,   -- 0 pourcentage, 1 montant fixe
+    Valeur          decimal(10,2) NOT NULL,
+    DateCreation    datetime2     NOT NULL,
+    DateExpiration  datetime2     NOT NULL,
+    Origine         int           NOT NULL,   -- 0 créé par le gérant, 1 carte de fidélité
+    ClientId        int           NULL,       -- NULL = utilisable par tout le monde
+    CONSTRAINT FK_Coupons_Clients_ClientId FOREIGN KEY (ClientId) REFERENCES Clients (Id)
+);
+CREATE UNIQUE INDEX IX_Coupons_Code ON Coupons (Code);
+CREATE INDEX IX_Coupons_ClientId ON Coupons (ClientId);
+
 CREATE TABLE Ventes (
     Id                    int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Ventes PRIMARY KEY,
     DateHeure             datetime2     NOT NULL,
     MontantBrut           decimal(12,2) NOT NULL,
     RemiseExceptionnelle  decimal(12,2) NOT NULL,
+    RemiseCoupon          decimal(12,2) NOT NULL,
+    CouponId              int           NULL,
     MontantNet            decimal(12,2) NOT NULL,
     ModePaiement          int           NOT NULL,
     CommandeId            int           NOT NULL,
     EmployeId             int           NOT NULL,
     CONSTRAINT FK_Ventes_Commandes_CommandeId FOREIGN KEY (CommandeId) REFERENCES Commandes (Id),
-    CONSTRAINT FK_Ventes_Employes_EmployeId FOREIGN KEY (EmployeId) REFERENCES Employes (Id)
+    CONSTRAINT FK_Ventes_Employes_EmployeId FOREIGN KEY (EmployeId) REFERENCES Employes (Id),
+    CONSTRAINT FK_Ventes_Coupons_CouponId FOREIGN KEY (CouponId) REFERENCES Coupons (Id)
 );
+CREATE UNIQUE INDEX IX_Ventes_CouponId ON Ventes (CouponId) WHERE CouponId IS NOT NULL;   -- un coupon ne sert qu'une fois
 CREATE UNIQUE INDEX IX_Ventes_CommandeId ON Ventes (CommandeId);   -- une commande = au plus une vente
 CREATE INDEX IX_Ventes_EmployeId ON Ventes (EmployeId);
 
@@ -336,6 +355,9 @@ INSERT INTO LignesRecette (PlatId, IngredientId, QuantiteNecessaire) VALUES
  (4, 9, 0.15),(4, 10, 0.03),                            -- Flan
  (5, 8, 0.4);                                           -- Jus
 
+INSERT INTO Coupons (Code, Type, Valeur, DateCreation, DateExpiration, Origine, ClientId) VALUES
+ (N'BIENVENUE', 0, 10, SYSDATETIME(), DATEADD(year, 1, CAST(SYSDATETIME() AS date)), 0, NULL);
+
 INSERT INTO Fournisseurs (RaisonSociale, Telephone, Email) VALUES
  (N'Marché de gros Casablanca', N'0522000000', NULL);
 GO
@@ -351,6 +373,16 @@ JOIN Plats p ON p.Id = lr.PlatId JOIN Ingredients i ON i.Id = lr.IngredientId OR
 
 -- Ingrédients sous le seuil d'alerte
 SELECT Nom, QuantiteEnStock, SeuilAlerte FROM Ingredients WHERE QuantiteEnStock <= SeuilAlerte;
+
+-- Coupons encore utilisables
+SELECT c.Code, c.Valeur, c.DateExpiration, cl.Prenom + ' ' + cl.Nom AS Client FROM Coupons c
+LEFT JOIN Clients cl ON cl.Id = c.ClientId
+WHERE NOT EXISTS (SELECT 1 FROM Ventes v WHERE v.CouponId = c.Id) AND c.DateExpiration >= CAST(SYSDATETIME() AS date);
+
+-- Carte de fidélité : nombre de repas payés par client
+SELECT cl.Prenom + ' ' + cl.Nom AS Client, COUNT(v.Id) AS RepasPayes FROM Clients cl
+JOIN Commandes co ON co.ClientId = cl.Id JOIN Ventes v ON v.CommandeId = co.Id
+GROUP BY cl.Prenom, cl.Nom ORDER BY RepasPayes DESC;
 
 -- Chiffre d'affaires par jour
 SELECT CAST(DateHeure AS date) AS Jour, COUNT(*) AS NbVentes, SUM(MontantNet) AS CA FROM Ventes GROUP BY CAST(DateHeure AS date) ORDER BY Jour DESC;

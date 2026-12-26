@@ -177,6 +177,18 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .hero-icon svg.lucide { width: 30px; height: 30px; }
 .empty { text-align: center; color: var(--muted); padding: 2rem 1rem; }
 
+/* ---------- Carte de fidélité & coupons ---------- */
+.tampons { display: flex; flex-wrap: wrap; gap: 8px; }
+.tampon {
+    width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px dashed var(--border); color: var(--muted); font-weight: 600; font-size: .85rem;
+}
+.tampon.plein { border: 0; background: var(--ink); color: #fff; }
+.tampon.cadeau { border: 1.5px solid var(--accent); color: var(--accent); }
+.tampon svg.lucide { width: 18px; height: 18px; }
+.coupon { border: 1px dashed var(--border); border-radius: 10px; padding: 6px 10px; }
+.coupon .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .05em; }
+
 @media print {
     .no-print { display: none !important; }
     .main { margin-left: 0 !important; }
