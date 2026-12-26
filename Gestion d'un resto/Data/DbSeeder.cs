@@ -38,7 +38,7 @@ public static class DbSeeder
                 Nom = "Démo",
                 Prenom = c.Prenom,
                 Telephone = c.Telephone,
-                Email = $"{c.Login}@fourchettebistro.ma",
+                Email = $"{c.Login}@fourchette.ma",
                 DateEmbauche = DateTime.Today,
                 Salaire = c.Salaire,
                 Login = c.Login,
@@ -48,6 +48,18 @@ public static class DbSeeder
             db.Employes.Add(employe);
         }
         await db.SaveChangesAsync();
+
+        // ----- Ancien nom du restaurant : adresses email passées en @fourchette.ma -----
+        var anciensDomaines = new[] { "@lesdeuxb.ma", "@fourchettebistro.ma" };
+        var aRenommer = await db.Employes
+            .Where(e => e.Email != null && (e.Email.EndsWith("@lesdeuxb.ma") || e.Email.EndsWith("@fourchettebistro.ma")))
+            .ToListAsync();
+        foreach (var e in aRenommer)
+        {
+            var domaine = anciensDomaines.First(d => e.Email!.EndsWith(d));
+            e.Email = e.Email![..^domaine.Length] + "@fourchette.ma";
+        }
+        if (aRenommer.Count > 0) await db.SaveChangesAsync();
 
         // ----- Code promo de bienvenue -----
         if (!await db.Coupons.AnyAsync())
