@@ -1,5 +1,5 @@
 /* =====================================================================
-   Les Deux B — thème « Bistro élégant »
+   Fourchette Bistro — thème « Bistro élégant »
    Crème, noir profond et doré. Titres et prix en Cormorant Garamond,
    texte en Manrope. Icônes au trait (Lucide).
    ===================================================================== */
@@ -71,7 +71,7 @@ svg.lucide { width: 1.2em; height: 1.2em; flex: none; vertical-align: -.22em; }
 }
 .offcanvas-lg.sidebar { --bs-offcanvas-bg: var(--ink); --bs-offcanvas-width: 280px; }
 .sidebar-inner { display: flex; flex-direction: column; height: 100%; padding: 26px 16px 18px; overflow-y: auto; }
-.sidebar .logo { color: var(--cream); padding: 0 10px 22px; font-size: 1.9rem; }
+.sidebar .logo { color: var(--cream); padding: 0 10px 22px; font-size: 1.7rem; white-space: normal; line-height: 1.05; }
 .sidebar .logo::after {
     content: ""; display: block; width: 36px; height: 1px; background: var(--gold); margin-top: 10px;
 }

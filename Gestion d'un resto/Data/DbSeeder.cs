@@ -38,7 +38,7 @@ public static class DbSeeder
                 Nom = "Démo",
                 Prenom = c.Prenom,
                 Telephone = c.Telephone,
-                Email = $"{c.Login}@lesdeuxb.ma",
+                Email = $"{c.Login}@fourchettebistro.ma",
                 DateEmbauche = DateTime.Today,
                 Salaire = c.Salaire,
                 Login = c.Login,

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] · Les Deux B</title>
+    <title>@ViewData["Title"] · Fourchette Bistro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" />
@@ -25,7 +25,7 @@
     @* ===================== Site public ===================== *@
     <header class="site-header no-print @(pleineLargeur ? "sur-photo" : "")">
         <div class="site-header-inner">
-            <a class="logo" asp-controller="Home" asp-action="Index">Les Deux B</a>
+            <a class="logo" asp-controller="Home" asp-action="Index">Fourchette Bistro</a>
             <button class="btn-icon d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuPublic" aria-label="Menu">
                 <i data-lucide="menu"></i>
             </button>
@@ -55,7 +55,7 @@
     <footer class="site-footer no-print">
         <div class="site-footer-inner">
             <div>
-                <div class="logo">Les Deux B</div>
+                <div class="logo">Fourchette Bistro</div>
                 <p class="mb-0">Cuisine marocaine et bistrot, sur place ou à emporter.</p>
             </div>
             <div class="site-footer-links">
@@ -65,7 +65,7 @@
                 <a asp-controller="Home" asp-action="Credits">Crédits photos</a>
             </div>
         </div>
-        <div class="site-footer-bas">&copy; @DateTime.Now.Year Restaurant Les Deux B</div>
+        <div class="site-footer-bas">&copy; @DateTime.Now.Year Fourchette Bistro</div>
     </footer>
 }
 else
@@ -76,7 +76,7 @@ else
     var nom = User.Identity!.Name ?? "";
 
     <header class="topbar d-lg-none no-print">
-        <a class="logo" asp-controller="Home" asp-action="Index">Les Deux B</a>
+        <a class="logo" asp-controller="Home" asp-action="Index">Fourchette Bistro</a>
         <button class="btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Menu">
             <i data-lucide="menu"></i>
         </button>
@@ -84,7 +84,7 @@ else
 
     <aside class="sidebar offcanvas-lg offcanvas-start no-print" tabindex="-1" id="sidebar">
         <div class="sidebar-inner">
-            <a class="logo d-none d-lg-block" asp-controller="Home" asp-action="Index">Les Deux B</a>
+            <a class="logo d-none d-lg-block" asp-controller="Home" asp-action="Index">Fourchette Bistro</a>
 
             @if (peutPrendreCommande)
             {
