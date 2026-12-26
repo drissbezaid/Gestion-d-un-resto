@@ -7,7 +7,11 @@ namespace Gestion_d_un_resto.Data;
 /// <summary>Remplit la base avec des données de départ si elle est vide.</summary>
 public static class DbSeeder
 {
-    public static async Task SeedAsync(RestaurantContext db, IPasswordHasher<Employe> hasher)
+    /// <param name="emailComptesDemo">
+    /// Adresse réelle à donner aux comptes de démonstration (secrets utilisateur, clé « ComptesDemo:Email »),
+    /// pour recevoir les codes de connexion. Null = rien à changer.
+    /// </param>
+    public static async Task SeedAsync(RestaurantContext db, IPasswordHasher<Employe> hasher, string? emailComptesDemo = null)
     {
         // ----- Rôles -----
         if (!await db.Roles.AnyAsync())
@@ -60,6 +64,19 @@ public static class DbSeeder
             e.Email = e.Email![..^domaine.Length] + "@fourchette.ma";
         }
         if (aRenommer.Count > 0) await db.SaveChangesAsync();
+
+        // ----- Adresse réelle pour les comptes de démonstration (reçoit les codes de connexion) -----
+        // Seuls les comptes qui ont encore leur adresse de démo (@fourchette.ma) sont modifiés :
+        // une adresse changée à la main dans « Employés » n'est jamais écrasée.
+        if (!string.IsNullOrWhiteSpace(emailComptesDemo))
+        {
+            var logins = comptes.Select(c => c.Login).ToList();
+            var demos = await db.Employes
+                .Where(e => logins.Contains(e.Login) && (e.Email == null || e.Email.EndsWith("@fourchette.ma")))
+                .ToListAsync();
+            foreach (var e in demos) e.Email = emailComptesDemo.Trim();
+            if (demos.Count > 0) await db.SaveChangesAsync();
+        }
 
         // ----- Code promo de bienvenue -----
         if (!await db.Coupons.AnyAsync())

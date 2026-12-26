@@ -86,7 +86,7 @@ using (var scope = app.Services.CreateScope())
         foreach (var sql in miseAJour)
             db.Database.ExecuteSqlRaw(sql);
     }
-    await DbSeeder.SeedAsync(db, hasher);
+    await DbSeeder.SeedAsync(db, hasher, app.Configuration["ComptesDemo:Email"]);
 }
 
 if (!app.Environment.IsDevelopment())
